@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Shopick.Api/Shopick.Api.csproj" />
+  <Project Path="src/Shopick/Shopick.csproj" />
+</Solution>

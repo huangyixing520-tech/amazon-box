@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Shopick.Api</AssemblyName>
+    <RootNamespace>Shopick.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="..\..\skills\ecommerce-image-set\**\*"
+             Link="skills\ecommerce-image-set\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

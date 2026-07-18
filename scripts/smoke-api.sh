@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DOTNET="${DOTNET:-dotnet}"
+PORT="${SHOPICK_SMOKE_PORT:-5088}"
+OUTPUT="$(mktemp -d)"
+LOG="$(mktemp)"
+INPUT="$OUTPUT/input.png"
+MEMORY="$OUTPUT/memory"
+
+python3 - "$INPUT" <<'PY'
+import base64
+import pathlib
+import sys
+
+pathlib.Path(sys.argv[1]).write_bytes(base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+))
+PY
+
+cleanup() {
+  if [[ -n "${PID:-}" ]]; then
+    kill "$PID" 2>/dev/null || true
+    wait "$PID" 2>/dev/null || true
+  fi
+  rm -rf "$OUTPUT" "$LOG"
+}
+trap cleanup EXIT
+
+SHOPICK_FAKE_GENERATION=1 \
+SHOPICK_SKILL_PATH="$ROOT/skills/ecommerce-image-set/SKILL.md" \
+SHOPICK_OUTPUT_PATH="$OUTPUT" \
+SHOPICK_MEMORY_PATH="$MEMORY" \
+SHOPICK_CONTEXT_COMPACT_CHARS=1000 \
+SHOPICK_API_TOKEN="smoke-token" \
+"$DOTNET" run --configuration Release --no-build \
+  --project "$ROOT/src/Shopick.Api/Shopick.Api.csproj" \
+  -- --urls "http://127.0.0.1:$PORT" >"$LOG" 2>&1 &
+PID=$!
+
+for _ in {1..30}; do
+  if curl --fail --silent "http://127.0.0.1:$PORT/health" >/dev/null; then
+    break
+  fi
+  sleep 1
+done
+
+HEALTH="$(curl --fail --silent "http://127.0.0.1:$PORT/health")"
+python3 - "$HEALTH" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["status"] == "ok", payload
+assert payload["skillReady"] is True, payload
+assert payload["fakeGeneration"] is True, payload
+assert payload["agentArchitecture"] == "plan-execute", payload
+PY
+
+STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
+  -F "skillId=suite" \
+  -F "prompt=生成测试套图" \
+  -F "salesRegion=日本（Japan）" \
+  -F "language=日语（Japanese）" \
+  -F "platform=Rakuten" \
+  -F "aPlusType=高级 A+（1464 × 600）" \
+  -F "generateMobileAPlus=true" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+[[ "$STATUS" == "401" ]]
+
+NO_IMAGE_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=suite" \
+  -F "prompt=生成测试套图" \
+  -F "salesRegion=日本（Japan）" \
+  -F "language=日语（Japanese）" \
+  -F "platform=Rakuten" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$NO_IMAGE_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["images"] == [], payload
+assert payload["videos"] == [], payload
+assert "上传" in payload["message"], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
+PY
+
+RAW_IMAGE_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=video-replica" \
+  -F "conversationId=smoke-raw-image-session" \
+  -F "creationMode=image" \
+  -F "prompt=生成一张面向美国市场的极简厨房商品场景图" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$RAW_IMAGE_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 1, payload
+assert payload["videos"] == [], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["image"], payload
+assert "裸生图模型" in payload["message"], payload
+PY
+
+REFUSAL_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=suite" \
+  -F "conversationId=smoke-refusal-session" \
+  -F "creationMode=agent" \
+  -F "prompt=帮我写一段 Python 代码" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$REFUSAL_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["images"] == [], payload
+assert payload["videos"] == [], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
+assert "只处理跨境电商视觉设计" in payload["message"], payload
+PY
+
+LONG_PROMPT="$(python3 - <<'PY'
+print("生成测试套图，突出材质与使用场景。" * 80)
+PY
+)"
+RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=suite" \
+  -F "conversationId=smoke-image-session" \
+  -F "creationMode=agent" \
+  -F "prompt=$LONG_PROMPT" \
+  -F "salesRegion=日本（Japan）" \
+  -F "language=日语（Japanese）" \
+  -F "platform=Rakuten" \
+  -F "aPlusType=高级 A+（1464 × 600）" \
+  -F "generateMobileAPlus=true" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+
+IMAGE_URL="$(python3 - "$RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 4, payload
+assert payload["videos"] == [], payload
+assert "封面展示" in payload["message"], payload
+assert "日本（Japan）" in payload["message"], payload
+assert "日语（Japanese）" in payload["message"], payload
+assert "Rakuten" in payload["message"], payload
+assert "高级 A+（1464 × 600）" in payload["message"], payload
+assert "手机 A+" in payload["message"], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert "skill → image" in payload["planSummary"], payload
+print(payload["images"][0])
+PY
+)"
+
+curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=suite" \
+  -F "conversationId=smoke-image-session" \
+  -F "prompt=沿用刚才的设置再生成一组" \
+  -F "salesRegion=日本（Japan）" \
+  -F "language=日语（Japanese）" \
+  -F "platform=Rakuten" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent" >/dev/null
+
+python3 - "$MEMORY" <<'PY'
+import json
+import pathlib
+import sys
+
+files = list(pathlib.Path(sys.argv[1]).glob("*.json"))
+assert files, "agent memory was not persisted"
+payloads = [json.loads(path.read_text()) for path in files]
+assert any(item["Summary"] for item in payloads), payloads
+assert all(len(item["RecentTurns"]) <= 3 for item in payloads), payloads
+PY
+
+TOO_MANY_STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=suite" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+[[ "$TOO_MANY_STATUS" == "400" ]]
+
+curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  "http://127.0.0.1:$PORT$IMAGE_URL" >"$OUTPUT/downloaded.png"
+
+VIDEO_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=video-replica" \
+  -F "conversationId=smoke-video-session" \
+  -F "creationMode=video" \
+  -F "prompt=生成一条竖屏商品展示短片" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=TikTok Shop" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+
+VIDEO_URL="$(python3 - "$VIDEO_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["images"] == [], payload
+assert len(payload["videos"]) == 1, payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["video"], payload
+assert "video" in payload["planSummary"], payload
+print(payload["videos"][0])
+PY
+)"
+
+curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  "http://127.0.0.1:$PORT$VIDEO_URL" >"$OUTPUT/downloaded.mp4"
+
+python3 - "$OUTPUT/downloaded.png" "$OUTPUT/downloaded.mp4" <<'PY'
+import pathlib
+import sys
+
+assert pathlib.Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+assert pathlib.Path(sys.argv[2]).read_bytes()[4:12] == b"ftypmp42"
+print("Shopick.Api smoke test passed: auth, plan, memory compaction, skill/raw-image/video/respond routes, limits, and downloads verified")
+PY
