@@ -40,11 +40,11 @@ public sealed class SingleAgent(
 
         # 可用能力
         - skill：执行已安装的结构化设计工作流。目前支持：
-          - suite：4 张成套电商图。
-          - selling-points：4 张卖点图。
-          - aplus：4 张 Amazon A+ 图。
-          - white-background：4 张白底商品图。
-        - image：直接调用裸生图模型。既支持无参考图的文生图，也支持有参考图的编辑；每次生成 1 张。
+          - suite：成套电商图。
+          - selling-points：卖点图。
+          - aplus：Amazon A+ 图。
+          - white-background：白底商品图。
+        - image：直接调用裸生图模型。既支持无参考图的文生图，也支持有参考图的编辑。
         - video：直接调用裸视频模型；每次生成 1 条短视频。
         - respond：直接给用户一段可发送的中文回复，用于设计问答、必要澄清或范围外拒答。
 
@@ -112,8 +112,9 @@ public sealed class SingleAgent(
             {recentContext}
 
             当前请求：{ValueOrNone(request.UserRequest)}
-            已选 Skill：{request.SkillId}
+            已选 Skill：{ValueOrNone(request.SkillId)}
             创作模式：{request.CreationMode}
+            生成张数：{request.GenerationCount}
             销售地区：{request.SalesRegion}
             内容语言：{request.Language}
             发布平台：{request.Platform}
@@ -152,6 +153,7 @@ public sealed class SingleAgent(
                         request.Platform,
                         request.APlusType,
                         request.GenerateMobileAPlus,
+                        request.GenerationCount,
                         request.Images,
                         bundle,
                         cancellationToken);
@@ -173,13 +175,11 @@ public sealed class SingleAgent(
                         break;
                     }
 
-                    images =
-                    [
-                        await imageClient.GenerateOneAsync(
-                            BuildRawImagePrompt(request, step),
+                    images = await Task.WhenAll(Enumerable.Range(0, request.GenerationCount).Select(index =>
+                        imageClient.GenerateOneAsync(
+                            BuildRawImagePrompt(request, step, index),
                             request.Images,
-                            cancellationToken)
-                    ];
+                            cancellationToken)));
                     break;
 
                 case "video":
@@ -250,7 +250,7 @@ public sealed class SingleAgent(
     private static AgentPlan NormalizePlan(AgentPlan plan, AgentRequest request)
     {
         var goal = string.IsNullOrWhiteSpace(plan.Goal)
-            ? $"完成 {request.SkillId} 创作任务"
+            ? $"完成 {ValueOrNone(request.SkillId)} 创作任务"
             : plan.Goal.Trim();
         var steps = plan.Steps.OrderBy(step => step.Order).ToArray();
         var response = steps.FirstOrDefault(step => step.Tool == "respond");
@@ -272,7 +272,7 @@ public sealed class SingleAgent(
             var instruction = steps.FirstOrDefault(step => step.Tool == "image")?.Instruction;
             return new AgentPlan(
                 goal,
-                [new AgentPlanStep(1, "image", ValueOrRequest(instruction, request), "1 张 PNG 图片")]);
+                [new AgentPlanStep(1, "image", ValueOrRequest(instruction, request), $"{request.GenerationCount} 张 PNG 图片")]);
         }
 
         if (request.SkillId.StartsWith("video-", StringComparison.Ordinal) ||
@@ -306,14 +306,14 @@ public sealed class SingleAgent(
                     1,
                     "skill",
                     ValueOrRequest(skillInstruction, request),
-                    "4 条合规且不同的生图提示词"),
+                    $"{request.GenerationCount} 条合规且不同的生图提示词"),
                 new AgentPlanStep(
                     2,
                     "image",
                     string.IsNullOrWhiteSpace(imageInstruction)
-                        ? "根据 Skill 提示词生成 4 张风格统一的电商图片。"
+                        ? $"根据 Skill 提示词生成 {request.GenerationCount} 张风格统一的电商图片。"
                         : imageInstruction.Trim(),
-                    "4 张 PNG 图片")
+                    $"{request.GenerationCount} 张 PNG 图片")
             ]);
     }
 
@@ -332,10 +332,10 @@ public sealed class SingleAgent(
 
     private static string ValueOrRequest(string? value, AgentRequest request) =>
         string.IsNullOrWhiteSpace(value)
-            ? $"按 {request.UserRequest} 完成 {request.SkillId}。"
+            ? $"按 {request.UserRequest} 完成 {ValueOrNone(request.SkillId)}。"
             : value.Trim();
 
-    private static string BuildRawImagePrompt(AgentRequest request, AgentPlanStep step)
+    private static string BuildRawImagePrompt(AgentRequest request, AgentPlanStep step, int index)
     {
         var referenceRule = request.Images.Count == 0
             ? "Create the product or ecommerce scene from the user's text description. Do not imply that invented product details are verified facts."
@@ -347,6 +347,7 @@ public sealed class SingleAgent(
             Publishing platform: {request.Platform}.
             User request: {ValueOrNone(request.UserRequest)}.
             Execution plan: {step.Instruction}.
+            Variation: {index + 1} of {request.GenerationCount}. Make this composition meaningfully distinct from the other requested variations.
 
             {referenceRule}
             Use a commercially credible composition and localized visual language for the target market.
@@ -430,6 +431,7 @@ public sealed record AgentRequest(
     string Platform,
     string APlusType,
     bool GenerateMobileAPlus,
+    int GenerationCount,
     IReadOnlyList<InputImage> Images);
 
 public sealed record AgentRunResult(

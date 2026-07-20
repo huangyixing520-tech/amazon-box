@@ -85,7 +85,9 @@ static async Task<IResult> HandleGeneration(
             skillId.StartsWith("video-", StringComparison.Ordinal) ? "video" : "agent");
         var prompt = FormValue(
             form["prompt"].ToString(),
-            $"请使用 {skillId} 完成本次创作。");
+            string.IsNullOrWhiteSpace(skillId)
+                ? "请根据本次对话提供跨境电商视觉建议。"
+                : $"请使用 {skillId} 完成本次创作。");
         var salesRegion = FormValue(form["salesRegion"].ToString(), "United States");
         var language = FormValue(form["language"].ToString(), "English");
         var platform = FormValue(form["platform"].ToString(), "Amazon");
@@ -95,6 +97,8 @@ static async Task<IResult> HandleGeneration(
             : string.Empty;
         var mobileValue = form["generateMobileAPlus"].ToString();
         var hasMobileValue = bool.TryParse(mobileValue, out var generateMobileAPlus);
+        var generationCountValue = form["generationCount"].ToString();
+        var generationCount = 4;
         var skillIds = new HashSet<string>
         {
             "suite",
@@ -117,7 +121,7 @@ static async Task<IResult> HandleGeneration(
             "image/webp"
         };
 
-        if (!skillIds.Contains(skillId))
+        if (!string.IsNullOrWhiteSpace(skillId) && !skillIds.Contains(skillId))
         {
             return Results.BadRequest(new { error = "skillId 不受支持。" });
         }
@@ -150,6 +154,12 @@ static async Task<IResult> HandleGeneration(
         if (!string.IsNullOrWhiteSpace(mobileValue) && !hasMobileValue)
         {
             return Results.BadRequest(new { error = "generateMobileAPlus 必须是 true 或 false。" });
+        }
+
+        if (!string.IsNullOrWhiteSpace(generationCountValue) &&
+            (!int.TryParse(generationCountValue, out generationCount) || generationCount is < 1 or > 6))
+        {
+            return Results.BadRequest(new { error = "generationCount 必须是 1 到 6 的整数。" });
         }
 
         generateMobileAPlus = supportsAPlus && generateMobileAPlus;
@@ -193,6 +203,7 @@ static async Task<IResult> HandleGeneration(
                 platform,
                 aPlusType,
                 generateMobileAPlus,
+                generationCount,
                 images),
             cancellationToken);
         var imageUrls = new List<string>(generated.Images.Count);

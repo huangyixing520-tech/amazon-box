@@ -18,6 +18,7 @@ public sealed class GenerationService(AppStateStore store)
         string platform,
         string aPlusType,
         bool generateMobileAPlus,
+        int generationCount,
         string conversationId,
         string creationMode,
         AppSettings settings,
@@ -25,7 +26,7 @@ public sealed class GenerationService(AppStateStore store)
     {
         if (string.IsNullOrWhiteSpace(settings.ApiBaseUrl))
         {
-            return await GenerateDemoAsync(skill, inputs, cancellationToken);
+            return await GenerateDemoAsync(skill, prompt, inputs, generationCount, creationMode, cancellationToken);
         }
 
         using var form = new MultipartFormDataContent();
@@ -38,6 +39,7 @@ public sealed class GenerationService(AppStateStore store)
         form.Add(new StringContent(platform), "platform");
         form.Add(new StringContent(aPlusType), "aPlusType");
         form.Add(new StringContent(generateMobileAPlus.ToString()), "generateMobileAPlus");
+        form.Add(new StringContent(generationCount.ToString()), "generationCount");
 
         var openedFiles = new List<FileStream>();
         try
@@ -98,10 +100,24 @@ public sealed class GenerationService(AppStateStore store)
 
     private static async Task<GenerationResult> GenerateDemoAsync(
         SkillOption skill,
+        string prompt,
         IReadOnlyList<ImageAsset> inputs,
+        int generationCount,
+        string creationMode,
         CancellationToken cancellationToken)
     {
         await Task.Delay(1500, cancellationToken);
+        if (string.IsNullOrWhiteSpace(skill.Id) && creationMode == "agent")
+        {
+            return new GenerationResult(
+                string.IsNullOrWhiteSpace(prompt)
+                    ? "请告诉我商品、目标市场、发布平台，以及你需要的图片或视频。"
+                    : "当前是演示模式，我已经收到你的问题。连接 Agent 服务后，这里会返回完整的跨境电商视觉建议。",
+                "计划：直接与 Agent 对话 · respond",
+                [],
+                []);
+        }
+
         if (skill.IsVideo)
         {
             return new GenerationResult(
@@ -114,13 +130,13 @@ public sealed class GenerationService(AppStateStore store)
         if (inputs.Count == 0)
         {
             return new GenerationResult(
-                "当前是演示模式。上传一张商品图后，我会用它展示四张生成结果的完整交互。",
+                $"当前是演示模式。上传一张商品图后，我会用它展示 {generationCount} 张生成结果的完整交互。",
                 string.Empty,
                 [],
                 []);
         }
 
-        var images = Enumerable.Range(0, 4)
+        var images = Enumerable.Range(0, generationCount)
             .Select(index => new ImageAsset
             {
                 Path = inputs[index % inputs.Count].Path,
@@ -130,7 +146,7 @@ public sealed class GenerationService(AppStateStore store)
             .ToList();
 
         return new GenerationResult(
-            $"{skill.Name} 已生成 4 张演示结果。接入套图 Skill 服务后，这里会显示真实输出。",
+            $"{skill.Name} 已生成 {generationCount} 张演示结果。接入套图 Skill 服务后，这里会显示真实输出。",
             "计划：执行电商图片 Skill · skill → image",
             images,
             []);

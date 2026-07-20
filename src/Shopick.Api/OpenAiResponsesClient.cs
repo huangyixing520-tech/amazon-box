@@ -152,16 +152,7 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                 "summary": "用户正在使用 Shopick 生成跨境电商视觉素材，继续沿用最近一次确认的市场、语言和平台设置。"
               }
               """,
-            _ => """
-              {
-                "prompts": [
-                  {"prompt":"Centered ecommerce hero composition with a premium textured blue background and faithful product details.","selling_point":"封面展示"},
-                  {"prompt":"Feature-led card composition explaining one visible customer benefit with concise English image text.","selling_point":"核心卖点"},
-                  {"prompt":"Macro craftsmanship composition highlighting visible material and construction details.","selling_point":"工艺细节"},
-                  {"prompt":"Lifestyle composition showing a credible United States usage scenario while preserving the product.","selling_point":"使用场景"}
-                ]
-              }
-              """
+            _ => FakePromptSet(userInput)
         };
         return JsonSerializer.Deserialize<T>(json, JsonOptions)
                ?? throw new GenerationException("无法生成本地测试结构化响应。");
@@ -222,6 +213,23 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                 """;
         }
 
+        if (userInput.Contains("已选 Skill：无", StringComparison.Ordinal))
+        {
+            return """
+                {
+                  "goal": "回答跨境电商视觉问题",
+                  "steps": [
+                    {
+                      "order": 1,
+                      "tool": "respond",
+                      "instruction": "可以。请告诉我商品类型、目标市场和发布平台，我会直接给你构图、场景与本地化建议。",
+                      "expected_output": "一段跨境电商视觉建议"
+                    }
+                  ]
+                }
+                """;
+        }
+
         return """
             {
               "goal": "按所选能力完成本次电商素材创作",
@@ -241,5 +249,28 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
               ]
             }
             """;
+    }
+
+    private static string FakePromptSet(string userInput)
+    {
+        const string marker = "【layoutAmount】：";
+        var start = userInput.IndexOf(marker, StringComparison.Ordinal);
+        var count = start < 0
+            ? 4
+            : int.TryParse(
+                userInput[(start + marker.Length)..].Split('\n', 2)[0].Trim(),
+                out var parsed)
+                ? Math.Clamp(parsed, 1, 6)
+                : 4;
+        var prompts = new[]
+        {
+            new { prompt = "Centered ecommerce hero composition with a premium textured blue background and faithful product details.", selling_point = "封面展示" },
+            new { prompt = "Feature-led card composition explaining one visible customer benefit with concise English image text.", selling_point = "核心卖点" },
+            new { prompt = "Macro craftsmanship composition highlighting visible material and construction details.", selling_point = "工艺细节" },
+            new { prompt = "Lifestyle composition showing a credible United States usage scenario while preserving the product.", selling_point = "使用场景" },
+            new { prompt = "Comparison-ready composition showing scale and included components without unsupported claims.", selling_point = "规格展示" },
+            new { prompt = "Alternative campaign composition with a distinct camera angle and faithful product details.", selling_point = "场景延展" }
+        };
+        return JsonSerializer.Serialize(new { prompts = prompts.Take(count) });
     }
 }

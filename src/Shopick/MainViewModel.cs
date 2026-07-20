@@ -17,6 +17,7 @@ public sealed class MainViewModel : ObservableObject
     private string _platform = "Amazon";
     private string _aPlusType = "高级 A+（1464 × 600）";
     private bool _generateMobileAPlus;
+    private int _generationCount = 4;
     private CreationModeOption _selectedCreationMode;
     private SkillOption _selectedSkill;
     private ConversationSession? _currentSession;
@@ -47,6 +48,14 @@ public sealed class MainViewModel : ObservableObject
         _selectedCreationMode = CreationModes[0];
         _selectedCreationMode.IsSelected = true;
 
+        NoSkill = new SkillOption
+        {
+            Id = string.Empty,
+            Name = "未选择",
+            Description = "不调用技能，直接与 Agent 对话",
+            Hint = "输入跨境电商视觉问题，直接与 Shopick Agent 对话",
+            Glyph = "\uE8BD"
+        };
         Skills =
         [
             new SkillOption
@@ -98,7 +107,8 @@ public sealed class MainViewModel : ObservableObject
                 Glyph = "\uE720"
             }
         ];
-        _selectedSkill = Skills[0];
+        SkillMenuOptions = [NoSkill, .. Skills];
+        _selectedSkill = NoSkill;
         _selectedSkill.IsSelected = true;
 
         SendCommand = new AsyncRelayCommand(SendAsync, CanSend);
@@ -134,8 +144,11 @@ public sealed class MainViewModel : ObservableObject
 
     public ObservableCollection<CreationModeOption> CreationModes { get; }
     public ObservableCollection<SkillOption> Skills { get; }
+    public SkillOption NoSkill { get; }
+    public IReadOnlyList<SkillOption> SkillMenuOptions { get; }
     public ObservableCollection<ConversationSession> Sessions { get; } = [];
     public ObservableCollection<ImageAsset> ComposerImages { get; } = [];
+    public IReadOnlyList<int> GenerationCounts { get; } = [1, 2, 3, 4, 5, 6];
     public IReadOnlyList<string> SalesRegions { get; } =
     [
         "美国（United States）", "英国（United Kingdom）", "加拿大（Canada）", "澳大利亚（Australia）",
@@ -291,6 +304,12 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    public int GenerationCount
+    {
+        get => _generationCount;
+        set => SetProperty(ref _generationCount, Math.Clamp(value, 1, 6));
+    }
+
     public CreationModeOption SelectedCreationMode
     {
         get => _selectedCreationMode;
@@ -412,8 +431,11 @@ public sealed class MainViewModel : ObservableObject
     public string PreviewCounter => _previewImages.Count == 0 ? string.Empty : $"{_previewIndex + 1} / {_previewImages.Count}";
     public string PreviewModeName => CreationModes.FirstOrDefault(option => option.Id == _previewSession?.CreationModeId)?.Name
                                      ?? SelectedCreationMode.Name;
-    public string PreviewSkillName => Skills.FirstOrDefault(option => option.Id == _previewSession?.SkillId)?.Name
-                                      ?? SelectedSkill.Name;
+    public string PreviewSkillName => _previewSession is null
+        ? SelectedSkill.Name
+        : string.IsNullOrWhiteSpace(_previewSession.SkillId)
+            ? NoSkill.Name
+            : Skills.FirstOrDefault(option => option.Id == _previewSession.SkillId)?.Name ?? SelectedSkill.Name;
     public string PreviewDetails => _previewSession is null
         ? $"{Platform}  ·  {Language}  ·  {SalesRegion}"
         : $"{_previewSession.Platform}  ·  {_previewSession.Language}  ·  {_previewSession.SalesRegion}";
@@ -510,10 +532,13 @@ public sealed class MainViewModel : ObservableObject
         {
             option.IsSelected = option == skill;
         }
+        NoSkill.IsSelected = skill == NoSkill;
 
         SelectedSkill = skill;
         IsSkillMenuOpen = false;
-        ComposerNotice = $"已选择「{skill.Name}」";
+        ComposerNotice = skill == NoSkill
+            ? "未选择技能，可直接与 Agent 对话"
+            : $"已选择「{skill.Name}」";
     }
 
     private void RemoveComposerImage(object? parameter)
@@ -550,7 +575,8 @@ public sealed class MainViewModel : ObservableObject
                 Language = language,
                 Platform = platform,
                 APlusType = aPlusType,
-                GenerateMobileAPlus = generateMobileAPlus
+                GenerateMobileAPlus = generateMobileAPlus,
+                GenerationCount = GenerationCount
             };
             Sessions.Insert(0, CurrentSession);
             OnPropertyChanged(nameof(HasSessions));
@@ -560,14 +586,19 @@ public sealed class MainViewModel : ObservableObject
         var userMessage = new ChatMessage
         {
             Role = "user",
-            Text = string.IsNullOrWhiteSpace(text) ? $"请使用{SelectedSkill.Name}处理这些商品图。" : text,
+            Text = string.IsNullOrWhiteSpace(text)
+                ? string.IsNullOrWhiteSpace(SelectedSkill.Id)
+                    ? "请分析这些商品图并给出跨境电商视觉建议。"
+                    : $"请使用{SelectedSkill.Name}处理这些商品图。"
+                : text,
             ContextSummary = CreateContextSummary(
                 creationMode.Name,
                 salesRegion,
                 language,
                 platform,
                 aPlusType,
-                generateMobileAPlus),
+                generateMobileAPlus,
+                GenerationCount),
             Images = new ObservableCollection<ImageAsset>(images)
         };
         session.Messages.Add(userMessage);
@@ -578,6 +609,7 @@ public sealed class MainViewModel : ObservableObject
         session.Platform = platform;
         session.APlusType = aPlusType;
         session.GenerateMobileAPlus = generateMobileAPlus;
+        session.GenerationCount = GenerationCount;
         session.UpdatedAt = DateTime.Now;
 
         var assistantMessage = new ChatMessage
@@ -613,6 +645,7 @@ public sealed class MainViewModel : ObservableObject
                 platform,
                 aPlusType,
                 generateMobileAPlus,
+                GenerationCount,
                 session.Id,
                 creationMode.Id,
                 Settings);
@@ -662,8 +695,11 @@ public sealed class MainViewModel : ObservableObject
         CurrentSession = session;
         var creationMode = CreationModes.FirstOrDefault(option => option.Id == session.CreationModeId) ?? CreationModes[0];
         SelectCreationMode(creationMode);
-        var skill = Skills.FirstOrDefault(option => option.Id == session.SkillId) ?? Skills[0];
+        var skill = string.IsNullOrWhiteSpace(session.SkillId)
+            ? NoSkill
+            : Skills.FirstOrDefault(option => option.Id == session.SkillId) ?? NoSkill;
         SelectSkill(skill);
+        GenerationCount = session.GenerationCount;
         if (!string.IsNullOrWhiteSpace(session.SalesRegion))
         {
             SalesRegion = session.SalesRegion;
@@ -863,6 +899,7 @@ public sealed class MainViewModel : ObservableObject
         var platform = session?.Platform;
         var aPlusType = session?.APlusType;
         var generateMobileAPlus = session?.GenerateMobileAPlus ?? false;
+        var generationCount = session?.GenerationCount;
 
         ClosePreview();
         if (session is not null)
@@ -871,7 +908,12 @@ public sealed class MainViewModel : ObservableObject
         }
 
         SelectCreationMode(CreationModes.FirstOrDefault(option => option.Id == creationModeId) ?? SelectedCreationMode);
-        SelectSkill(Skills.FirstOrDefault(option => option.Id == skillId) ?? SelectedSkill);
+        SelectSkill(session is null
+            ? SelectedSkill
+            : string.IsNullOrWhiteSpace(skillId)
+                ? NoSkill
+                : Skills.FirstOrDefault(option => option.Id == skillId) ?? NoSkill);
+        GenerationCount = generationCount ?? GenerationCount;
         SalesRegion = ValueOrDefault(salesRegion ?? string.Empty, SalesRegion);
         Language = ValueOrDefault(language ?? string.Empty, Language);
         Platform = ValueOrDefault(platform ?? string.Empty, Platform);
@@ -923,7 +965,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(prompt))
         {
-            return $"{SelectedSkill.Name} {DateTime.Now:MM-dd HH:mm}";
+            return $"{(string.IsNullOrWhiteSpace(SelectedSkill.Id) ? "Agent 对话" : SelectedSkill.Name)} {DateTime.Now:MM-dd HH:mm}";
         }
 
         return prompt.Length <= 20 ? prompt : prompt[..20] + "...";
@@ -947,9 +989,10 @@ public sealed class MainViewModel : ObservableObject
         string language,
         string platform,
         string aPlusType,
-        bool generateMobileAPlus)
+        bool generateMobileAPlus,
+        int generationCount)
     {
-        var context = $"{creationMode}  ·  销售地区：{salesRegion}  ·  语言：{language}  ·  平台：{platform}";
+        var context = $"{creationMode}  ·  销售地区：{salesRegion}  ·  语言：{language}  ·  平台：{platform}  ·  生成 {generationCount} 张";
         return string.IsNullOrWhiteSpace(aPlusType)
             ? context
             : $"{context}  ·  {aPlusType}{(generateMobileAPlus ? "  ·  生成对应手机 A+" : string.Empty)}";

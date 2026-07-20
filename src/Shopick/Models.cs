@@ -167,13 +167,14 @@ public sealed class ConversationSession : ObservableObject
     private DateTime _updatedAt = DateTime.Now;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
-    public string SkillId { get; set; } = "suite";
+    public string SkillId { get; set; } = string.Empty;
     public string CreationModeId { get; set; } = "agent";
     public string SalesRegion { get; set; } = string.Empty;
     public string Language { get; set; } = string.Empty;
     public string Platform { get; set; } = string.Empty;
     public string APlusType { get; set; } = string.Empty;
     public bool GenerateMobileAPlus { get; set; }
+    public int GenerationCount { get; set; } = 4;
     public ObservableCollection<ChatMessage> Messages { get; set; } = [];
 
     public string Title

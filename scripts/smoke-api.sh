@@ -91,9 +91,9 @@ PY
 
 RAW_IMAGE_RESPONSE="$(curl --fail --silent \
   -H "Authorization: Bearer smoke-token" \
-  -F "skillId=video-replica" \
   -F "conversationId=smoke-raw-image-session" \
   -F "creationMode=image" \
+  -F "generationCount=2" \
   -F "prompt=生成一张面向美国市场的极简厨房商品场景图" \
   -F "salesRegion=美国（United States）" \
   -F "language=英语（English）" \
@@ -104,10 +104,30 @@ import json
 import sys
 
 payload = json.loads(sys.argv[1])
-assert len(payload["images"]) == 1, payload
+assert len(payload["images"]) == 2, payload
 assert payload["videos"] == [], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["image"], payload
 assert "裸生图模型" in payload["message"], payload
+PY
+
+DIRECT_AGENT_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "conversationId=smoke-direct-agent-session" \
+  -F "creationMode=agent" \
+  -F "prompt=我的商品面向美国市场，主图构图应该注意什么？" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$DIRECT_AGENT_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["images"] == [], payload
+assert payload["videos"] == [], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
+assert "构图" in payload["message"], payload
 PY
 
 REFUSAL_RESPONSE="$(curl --fail --silent \
@@ -140,6 +160,7 @@ RESPONSE="$(curl --fail --silent \
   -F "skillId=suite" \
   -F "conversationId=smoke-image-session" \
   -F "creationMode=agent" \
+  -F "generationCount=3" \
   -F "prompt=$LONG_PROMPT" \
   -F "salesRegion=日本（Japan）" \
   -F "language=日语（Japanese）" \
@@ -154,7 +175,7 @@ import json
 import sys
 
 payload = json.loads(sys.argv[1])
-assert len(payload["images"]) == 4, payload
+assert len(payload["images"]) == 3, payload
 assert payload["videos"] == [], payload
 assert "封面展示" in payload["message"], payload
 assert "日本（Japan）" in payload["message"], payload
@@ -203,6 +224,14 @@ TOO_MANY_STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
   -F "images=@$INPUT;type=image/png" \
   "http://127.0.0.1:$PORT/v1/agent")"
 [[ "$TOO_MANY_STATUS" == "400" ]]
+
+INVALID_COUNT_STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
+  -H "Authorization: Bearer smoke-token" \
+  -F "creationMode=image" \
+  -F "generationCount=7" \
+  -F "prompt=生成商品图" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+[[ "$INVALID_COUNT_STATUS" == "400" ]]
 
 curl --fail --silent \
   -H "Authorization: Bearer smoke-token" \
