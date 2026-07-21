@@ -3,43 +3,34 @@ namespace Shopick.Api;
 public sealed class SkillLoader(IHostEnvironment environment)
 {
     private const int MaximumBundleLength = 800_000;
-
-    public bool IsReady =>
-        TryResolvePath(out var path) && RequiredFiles(path).All(File.Exists);
-
-    public bool TryResolvePath(out string path)
-    {
-        var configured = Environment.GetEnvironmentVariable("SHOPICK_SKILL_PATH");
-        var candidates = string.IsNullOrWhiteSpace(configured)
-            ? new[]
-            {
-                Path.Combine(environment.ContentRootPath, "skills", "ecommerce-image-set", "SKILL.md"),
-                Path.GetFullPath(Path.Combine(
-                    environment.ContentRootPath,
-                    "..",
-                    "..",
-                    "skills",
-                    "ecommerce-image-set",
-                    "SKILL.md")),
-                Path.Combine(AppContext.BaseDirectory, "skills", "ecommerce-image-set", "SKILL.md")
-            }
-            : new[]
-            {
-                Path.IsPathRooted(configured)
-                    ? configured
-                    : Path.GetFullPath(configured, environment.ContentRootPath)
-            };
-
-        path = candidates.FirstOrDefault(File.Exists) ?? string.Empty;
-        return path.Length > 0;
-    }
-
-    public async Task<SkillBundle> LoadAsync(CancellationToken cancellationToken)
-    {
-        if (!TryResolvePath(out var path))
+    private static readonly IReadOnlyDictionary<string, string> SkillFolders =
+        new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            throw new SkillUnavailableException(
-                "未找到跨境电商套图 SKILL.md。请设置 SHOPICK_SKILL_PATH，或把文件放到 skills/ecommerce-image-set/SKILL.md。");
+            ["suite"] = "amazon-image-set",
+            ["selling-points"] = "amazon-image-set",
+            ["aplus"] = "amazon-image-set",
+            ["amazon-scene"] = "amazon-scene-image",
+            ["china-main-image"] = "china-ecommerce-main-image",
+            ["china-seeding"] = "china-seeding-image",
+            ["white-background"] = "white-background-image"
+        };
+
+    public bool IsReady => SkillFolders.Values
+        .Distinct(StringComparer.Ordinal)
+        .All(folder => TryResolvePath(folder, out var path) && RequiredFiles(path).All(File.Exists));
+
+    public IReadOnlyList<string> InstalledSkillIds => SkillFolders.Keys.ToArray();
+
+    public async Task<SkillBundle> LoadAsync(string skillId, CancellationToken cancellationToken)
+    {
+        if (!SkillFolders.TryGetValue(skillId, out var folder))
+        {
+            throw new SkillUnavailableException($"Skill {skillId} 未安装。");
+        }
+
+        if (!TryResolvePath(folder, out var path))
+        {
+            throw new SkillUnavailableException($"未找到 {skillId} 的 SKILL.md（skills/{folder}/SKILL.md）。");
         }
 
         var root = Path.GetDirectoryName(path)!;
@@ -56,19 +47,52 @@ public sealed class SkillLoader(IHostEnvironment environment)
             throw new SkillUnavailableException("Skill 文件为空或总长度超过 800000 个字符。");
         }
 
-        return new SkillBundle(contents[0], contents[1], contents[2], contents[3]);
+        return contents.Length == 1
+            ? new SkillBundle(contents[0], string.Empty, string.Empty, string.Empty)
+            : new SkillBundle(contents[0], contents[1], contents[2], contents[3]);
+    }
+
+    private bool TryResolvePath(string folder, out string path)
+    {
+        var configured = Environment.GetEnvironmentVariable("SHOPICK_SKILL_PATH");
+        var candidates = !string.IsNullOrWhiteSpace(configured) && folder == "amazon-image-set"
+            ? new[]
+            {
+                Path.IsPathRooted(configured)
+                    ? configured
+                    : Path.GetFullPath(configured, environment.ContentRootPath)
+            }
+            : new[]
+            {
+                Path.Combine(environment.ContentRootPath, "skills", folder, "SKILL.md"),
+                Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "..", "skills", folder, "SKILL.md")),
+                Path.Combine(AppContext.BaseDirectory, "skills", folder, "SKILL.md")
+            };
+        if (string.IsNullOrWhiteSpace(configured) && folder == "amazon-image-set")
+        {
+            candidates =
+            [
+                .. candidates,
+                Path.Combine(environment.ContentRootPath, "skills", "ecommerce-image-set", "SKILL.md"),
+                Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "..", "skills", "ecommerce-image-set", "SKILL.md")),
+                Path.Combine(AppContext.BaseDirectory, "skills", "ecommerce-image-set", "SKILL.md")
+            ];
+        }
+
+        path = candidates.FirstOrDefault(File.Exists) ?? string.Empty;
+        return path.Length > 0;
     }
 
     private static string[] RequiredFiles(string skillPath)
     {
         var root = Path.GetDirectoryName(skillPath)!;
-        return
+        string[] references =
         [
-            skillPath,
             Path.Combine(root, "references", "product-analysis-prompt.md"),
             Path.Combine(root, "references", "layout-library.md"),
             Path.Combine(root, "references", "visual-director-prompt.md")
         ];
+        return references.Any(File.Exists) ? [skillPath, .. references] : [skillPath];
     }
 }
 

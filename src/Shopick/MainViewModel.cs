@@ -15,7 +15,7 @@ public sealed class MainViewModel : ObservableObject
     private string _salesRegion = "美国（United States）";
     private string _language = "英语（English）";
     private string _platform = "Amazon";
-    private string _aPlusType = "高级 A+（1464 × 600）";
+    private string _aPlusType = "高级 A+（1460 × 600）";
     private bool _generateMobileAPlus;
     private int _generationCount = 4;
     private CreationModeOption _selectedCreationMode;
@@ -53,7 +53,7 @@ public sealed class MainViewModel : ObservableObject
             Id = string.Empty,
             Name = "未选择",
             Description = "不调用技能，直接与 Agent 对话",
-            Hint = "输入跨境电商视觉问题，直接与 Shopick Agent 对话",
+            Hint = "输入电商视觉问题，直接与 Shopick Agent 对话",
             Glyph = "\uE8BD"
         };
         Skills =
@@ -61,9 +61,9 @@ public sealed class MainViewModel : ObservableObject
             new SkillOption
             {
                 Id = "suite",
-                Name = "电商套图",
-                Description = "生成风格统一的商品全套视觉素材",
-                Hint = "上传商品图，描述平台、受众和想突出的卖点",
+                Name = "亚马逊套图",
+                Description = "生成风格统一的亚马逊卖点图与 A+ 素材",
+                Hint = "上传商品图，选择 A+ 类型并描述想突出的卖点",
                 Glyph = "\uE91B"
             },
             new SkillOption
@@ -77,9 +77,33 @@ public sealed class MainViewModel : ObservableObject
             new SkillOption
             {
                 Id = "selling-points",
-                Name = "卖点图",
-                Description = "把核心卖点讲清楚并视觉化",
+                Name = "亚马逊卖点图",
+                Description = "生成亚马逊卖点图或商品信息图",
                 Hint = "告诉我产品的核心功能、材质或用户痛点",
+                Glyph = "\uE8D2"
+            },
+            new SkillOption
+            {
+                Id = "amazon-scene",
+                Name = "亚马逊场景图",
+                Description = "生成写实的亚马逊生活方式商品图",
+                Hint = "上传可靠商品图，描述受众、场景和想表达的卖点",
+                Glyph = "\uE91B"
+            },
+            new SkillOption
+            {
+                Id = "china-main-image",
+                Name = "国内电商主图",
+                Description = "生成淘宝、天猫、京东等中文商品主图",
+                Hint = "上传商品图，补充平台、促销主题或主图要求",
+                Glyph = "\uEB9F"
+            },
+            new SkillOption
+            {
+                Id = "china-seeding",
+                Name = "国内种草图",
+                Description = "生成种草组图、好物分享图和探店图",
+                Hint = "上传素材或直接描述要种草的商品、服务或场景",
                 Glyph = "\uE8D2"
             },
             new SkillOption
@@ -148,7 +172,7 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<SkillOption> SkillMenuOptions { get; }
     public ObservableCollection<ConversationSession> Sessions { get; } = [];
     public ObservableCollection<ImageAsset> ComposerImages { get; } = [];
-    public IReadOnlyList<int> GenerationCounts { get; } = [1, 2, 3, 4, 5, 6];
+    public IReadOnlyList<int> GenerationCounts { get; } = [1, 2, 3, 4, 5, 6, 7, 8];
     public IReadOnlyList<string> SalesRegions { get; } =
     [
         "美国（United States）", "英国（United Kingdom）", "加拿大（Canada）", "澳大利亚（Australia）",
@@ -170,13 +194,14 @@ public sealed class MainViewModel : ObservableObject
     ];
     public IReadOnlyList<string> Platforms { get; } =
     [
-        "Amazon", "TikTok Shop", "Temu", "Shopee", "SHEIN", "AliExpress", "Shopify",
+        "Amazon", "淘宝", "天猫", "京东", "拼多多", "抖音电商", "小红书",
+        "TikTok Shop", "Temu", "Shopee", "SHEIN", "AliExpress", "Shopify",
         "eBay", "Etsy", "Lazada", "Walmart Marketplace", "Mercado Libre", "Rakuten", "Coupang"
     ];
     public IReadOnlyList<string> APlusTypes { get; } =
     [
-        "高级 A+（1464 × 600）",
-        "普通 A+（960 × 600）"
+        "高级 A+（1460 × 600）",
+        "普通 A+（970 × 600）"
     ];
 
     public AsyncRelayCommand SendCommand { get; }
@@ -307,7 +332,7 @@ public sealed class MainViewModel : ObservableObject
     public int GenerationCount
     {
         get => _generationCount;
-        set => SetProperty(ref _generationCount, Math.Clamp(value, 1, 6));
+        set => SetProperty(ref _generationCount, Math.Clamp(value, 1, 8));
     }
 
     public CreationModeOption SelectedCreationMode
@@ -588,7 +613,7 @@ public sealed class MainViewModel : ObservableObject
             Role = "user",
             Text = string.IsNullOrWhiteSpace(text)
                 ? string.IsNullOrWhiteSpace(SelectedSkill.Id)
-                    ? "请分析这些商品图并给出跨境电商视觉建议。"
+                    ? "请分析这些商品图并给出电商视觉建议。"
                     : $"请使用{SelectedSkill.Name}处理这些商品图。"
                 : text,
             ContextSummary = CreateContextSummary(

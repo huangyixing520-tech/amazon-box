@@ -7,6 +7,26 @@
     <RootNamespace>Shopick.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="..\..\skills\amazon-image-set\**\*"
+             Link="skills\amazon-image-set\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\skills\amazon-scene-image\**\*"
+             Link="skills\amazon-scene-image\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\skills\china-ecommerce-main-image\**\*"
+             Link="skills\china-ecommerce-main-image\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\skills\china-seeding-image\**\*"
+             Link="skills\china-seeding-image\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\skills\white-background-image\**\*"
+             Link="skills\white-background-image\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\skills\ecommerce-image-set\**\*"
              Link="skills\ecommerce-image-set\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"

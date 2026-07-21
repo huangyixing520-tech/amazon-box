@@ -15,6 +15,7 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
     public async Task<byte[]> GenerateOneAsync(
         string prompt,
         IReadOnlyList<InputImage> images,
+        string size,
         CancellationToken cancellationToken)
     {
         if (IsFakeMode)
@@ -28,9 +29,10 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
             throw new GenerationException("服务端未配置 OPENAI_API_KEY。");
         }
 
+        size = NormalizeSize(size);
         using var request = images.Count == 0
-            ? CreateGenerationRequest(prompt, apiKey)
-            : CreateEditRequest(prompt, images, apiKey);
+            ? CreateGenerationRequest(prompt, size, apiKey)
+            : CreateEditRequest(prompt, images, size, apiKey);
         HttpResponseMessage response;
         try
         {
@@ -72,7 +74,7 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
         }
     }
 
-    private static HttpRequestMessage CreateGenerationRequest(string prompt, string apiKey)
+    private static HttpRequestMessage CreateGenerationRequest(string prompt, string size, string apiKey)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "v1/images/generations")
         {
@@ -81,7 +83,7 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
                 model = GetModel(),
                 prompt,
                 n = 1,
-                size = "1024x1024",
+                size,
                 quality = "medium",
                 output_format = "png"
             })
@@ -93,13 +95,14 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
     private static HttpRequestMessage CreateEditRequest(
         string prompt,
         IReadOnlyList<InputImage> images,
+        string size,
         string apiKey)
     {
         var form = new MultipartFormDataContent();
         form.Add(new StringContent(GetModel()), "model");
         form.Add(new StringContent(prompt), "prompt");
         form.Add(new StringContent("1"), "n");
-        form.Add(new StringContent("1024x1024"), "size");
+        form.Add(new StringContent(size), "size");
         form.Add(new StringContent("medium"), "quality");
 
         foreach (var image in images)
@@ -118,6 +121,10 @@ public sealed class OpenAiImageClient(HttpClient httpClient)
         Environment.GetEnvironmentVariable("OPENAI_IMAGE_MODEL")?.Trim() is { Length: > 0 } model
             ? model
             : "gpt-image-2";
+
+    private static string NormalizeSize(string size) => size is "auto" or "1024x1024" or "1024x1536" or "1536x1024"
+        ? size
+        : "1024x1024";
 
 }
 

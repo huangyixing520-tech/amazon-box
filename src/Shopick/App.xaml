@@ -5,16 +5,16 @@
     <Application.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
-        <Color x:Key="BackgroundColor">#0A0D12</Color>
-        <Color x:Key="SidebarColor">#0F131B</Color>
-        <Color x:Key="SurfaceColor">#131823</Color>
-        <Color x:Key="SurfaceRaisedColor">#18202D</Color>
-        <Color x:Key="BorderColor">#263044</Color>
-        <Color x:Key="TextColor">#F2F6FF</Color>
-        <Color x:Key="TextSecondaryColor">#A5B0C2</Color>
-        <Color x:Key="AccentColor">#0B6CFF</Color>
-        <Color x:Key="AccentHoverColor">#2A82FF</Color>
-        <Color x:Key="AccentPressedColor">#0057D9</Color>
+        <Color x:Key="BackgroundColor">#F8F9FA</Color>
+        <Color x:Key="SidebarColor">#F8F9FA</Color>
+        <Color x:Key="SurfaceColor">#FFFFFF</Color>
+        <Color x:Key="SurfaceRaisedColor">#F1F3F5</Color>
+        <Color x:Key="BorderColor">#E6E8EB</Color>
+        <Color x:Key="TextColor">#0F1419</Color>
+        <Color x:Key="TextSecondaryColor">#7D8792</Color>
+        <Color x:Key="AccentColor">#00A1C2</Color>
+        <Color x:Key="AccentHoverColor">#0093B2</Color>
+        <Color x:Key="AccentPressedColor">#007F9A</Color>
 
         <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
         <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource SidebarColor}" />
@@ -28,7 +28,7 @@
         <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}" />
 
         <Style TargetType="Window">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI" />
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
             <Setter Property="Background" Value="{StaticResource BackgroundBrush}" />
         </Style>
@@ -65,7 +65,7 @@
 
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="#0F1419" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Padding" Value="18,10" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -78,14 +78,15 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                                <Setter TargetName="Root" Property="Background" Value="#273039" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentPressedBrush}" />
+                                <Setter TargetName="Root" Property="Background" Value="#05080B" />
                                 <Setter TargetName="Root" Property="Opacity" Value="0.86" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.38" />
+                                <Setter TargetName="Root" Property="Background" Value="#E3E6E8" />
+                                <Setter TargetName="Root" Property="Opacity" Value="1" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -113,7 +114,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#3B4B67" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#D7DBDF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.78" />
@@ -143,7 +144,7 @@
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-            <Setter Property="Background" Value="#0F1520" />
+            <Setter Property="Background" Value="#FFFFFF" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="VerticalContentAlignment" Value="Center" />

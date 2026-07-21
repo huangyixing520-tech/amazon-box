@@ -9,7 +9,7 @@ flowchart LR
     MEMORY --> COMPACT{超过上下文阈值?}
     COMPACT -- 是 --> SUMMARY[LLM 压缩摘要]
     COMPACT -- 否 --> PLAN
-    SUMMARY --> PLAN[LLM 结构化 Plan]
+    SUMMARY --> PLAN[LLM 意图分析 + 素材理解 + Plan]
     PLAN --> EXEC[顺序执行器]
     EXEC --> SKILL_PATH[skill → image]
     EXEC --> IMAGE_PATH[image]
@@ -27,16 +27,17 @@ flowchart LR
 
 1. 使用 `conversationId` 从本地 JSON 加载摘要和最近对话。
 2. 最近对话超过 12 轮或默认 12000 字符时，调用 LLM 生成压缩摘要，只保留最近 2 轮原文。
-3. LLM 通过严格 JSON Schema 输出 `goal` 和最多 2 个 `steps`。
-4. 跨境电商设计 SP 将计划限制为 `respond`、`skill → image`、`image` 或 `video` 四条白名单路径。界面显式图片/视频模式直接使用裸模型；Agent 模式由 LLM 判断是否匹配结构化 Skill。
+3. Planner 同时接收文字、会话上下文和商品图，通过严格 JSON Schema 输出 `intent`、`asset_understanding`、`selected_skill`、`goal` 和最多 2 个 `steps`。
+4. 电商视觉设计 SP 将计划限制为 `respond`、`skill → image`、`image` 或 `video` 四条白名单路径。界面显式图片/视频模式直接使用裸模型；Agent 模式根据意图、素材条件和 Skill 匹配度选择路径。
 5. 工具只执行一次计划；失败直接返回错误，不把工具结果重新喂给 LLM。
-6. 生成结果和计划摘要写回会话记忆，再返回客户端。
+6. 生成结果、意图和素材结论写回会话记忆，再返回客户端。
 
 ## 核心边界
 
-- `SingleAgent.cs`：跨境电商设计 SP、Plan、白名单路由、压缩判断、顺序执行和最终回复。
+- `SingleAgent.cs`：电商视觉设计 SP、Skill 意图选择、Plan、白名单路由、压缩判断、顺序执行和最终回复。
 - `AgentMemoryStore.cs`：按会话隔离、并发锁、原子 JSON 持久化。
-- `SkillWorkflow.cs`：读取仓库 Skill，生成 4 条受约束的图片提示词。
+- `SkillLoader.cs`：按 `skillId` 读取仓库内对应的新 Skill，亚马逊套图缺失时才回退旧 Skill。
+- `SkillWorkflow.cs`：以新 Skill 内容为最高优先级，生成请求数量对应的受约束图片提示词。
 - `OpenAiImageClient.cs`：图片工具；无参考图走文生图，有参考图走编辑。
 - `OpenAiVideoClient.cs`：视频工具的供应商隔离层。
 - `GenerationStore.cs`：保存 PNG/MP4，并通过受鉴权的 URL 输出。

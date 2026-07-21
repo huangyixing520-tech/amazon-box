@@ -160,30 +160,42 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
 
     private static string FakeAgentPlan(string userInput)
     {
+        var assetUnderstanding = userInput.Contains("商品参考图数量：0", StringComparison.Ordinal)
+            ? "未提供素材；只能依据用户文字创作，真实商品细节无法验证。"
+            : "已提供商品参考图；应保留图片中可见的颜色、材质、结构、比例与标识。";
+        string WithAsset(string json) =>
+            json.Replace("__ASSET_UNDERSTANDING__", assetUnderstanding, StringComparison.Ordinal);
+
         if (userInput.Contains("写一段 Python", StringComparison.Ordinal) ||
             userInput.Contains("今天天气", StringComparison.Ordinal))
         {
-            return """
+            return WithAsset("""
                 {
+                  "intent": "用户请求编程或生活信息，超出电商视觉设计范围。",
+                  "asset_understanding": "__ASSET_UNDERSTANDING__",
+                  "selected_skill": "",
                   "goal": "拒绝范围外请求",
                   "steps": [
                     {
                       "order": 1,
                       "tool": "respond",
-                      "instruction": "我只处理跨境电商视觉设计相关需求。你可以告诉我商品、目标市场、发布平台，以及需要生成的图片或视频。",
+                      "instruction": "我只处理电商视觉设计相关需求。你可以告诉我商品、目标市场、发布平台，以及需要生成的图片或视频。",
                       "expected_output": "范围说明"
                     }
                   ]
                 }
-                """;
+                """);
         }
 
         if (userInput.Contains("创作模式：video", StringComparison.Ordinal) ||
             userInput.Contains("已选 Skill：video-", StringComparison.Ordinal))
         {
-            return """
+            return WithAsset("""
                 {
-                  "goal": "生成跨境电商商品视频",
+                  "intent": "用户需要生成一条电商商品短视频。",
+                  "asset_understanding": "__ASSET_UNDERSTANDING__",
+                  "selected_skill": "",
+                  "goal": "生成电商商品视频",
                   "steps": [
                     {
                       "order": 1,
@@ -193,83 +205,132 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                     }
                   ]
                 }
-                """;
+                """);
         }
 
         if (userInput.Contains("创作模式：image", StringComparison.Ordinal))
         {
-            return """
+            return WithAsset("""
                 {
-                  "goal": "生成单张跨境电商图片",
+                  "intent": "用户需要直接生成电商图片，不调用结构化 Skill。",
+                  "asset_understanding": "__ASSET_UNDERSTANDING__",
+                  "selected_skill": "",
+                  "goal": "直接生成电商图片",
                   "steps": [
                     {
                       "order": 1,
                       "tool": "image",
-                      "instruction": "按目标市场、语言、平台和用户要求生成一张电商图片。",
-                      "expected_output": "1 张 PNG 图片"
+                      "instruction": "按目标市场、语言、平台和用户要求直接生成电商图片。",
+                      "expected_output": "PNG 图片"
                     }
                   ]
                 }
-                """;
+                """);
         }
 
-        if (userInput.Contains("已选 Skill：无", StringComparison.Ordinal))
+        var selectedSkill = FakeSelectedSkill(userInput);
+        if (selectedSkill.Length == 0)
         {
-            return """
+            return WithAsset("""
                 {
-                  "goal": "回答跨境电商视觉问题",
+                  "intent": "用户需要电商视觉设计建议，不需要生成媒体。",
+                  "asset_understanding": "__ASSET_UNDERSTANDING__",
+                  "selected_skill": "",
+                  "goal": "回答电商视觉问题",
                   "steps": [
                     {
                       "order": 1,
                       "tool": "respond",
                       "instruction": "可以。请告诉我商品类型、目标市场和发布平台，我会直接给你构图、场景与本地化建议。",
-                      "expected_output": "一段跨境电商视觉建议"
+                      "expected_output": "一段电商视觉建议"
                     }
                   ]
                 }
-                """;
+                """);
         }
 
-        return """
+        return WithAsset($$"""
             {
-              "goal": "按所选能力完成本次电商素材创作",
+              "intent": "用户需要调用 {{selectedSkill}} Skill 生成电商图片。",
+              "asset_understanding": "__ASSET_UNDERSTANDING__",
+              "selected_skill": "{{selectedSkill}}",
+              "goal": "使用 {{selectedSkill}} 完成本次电商素材创作",
               "steps": [
                 {
                   "order": 1,
                   "tool": "skill",
-                  "instruction": "读取所选 Skill 并生成受约束的视觉提示词。",
-                  "expected_output": "4 条生图提示词"
+                  "instruction": "读取 {{selectedSkill}} Skill 并生成受约束的视觉提示词。",
+                  "expected_output": "生图提示词"
                 },
                 {
                   "order": 2,
                   "tool": "image",
-                  "instruction": "根据 Skill 提示词生成 4 张图片。",
-                  "expected_output": "4 张 PNG 图片"
+                  "instruction": "根据 Skill 提示词生成图片。",
+                  "expected_output": "PNG 图片"
                 }
               ]
             }
-            """;
+            """);
     }
+
+    private static string FakeSelectedSkill(string userInput)
+    {
+        const string requestMarker = "当前请求：";
+        var requestStart = userInput.IndexOf(requestMarker, StringComparison.Ordinal);
+        var request = requestStart < 0
+            ? string.Empty
+            : userInput[(requestStart + requestMarker.Length)..].Split('\n', 2)[0].Trim();
+        var inferred = request switch
+        {
+            var value when ContainsAny(value, "卖点图", "商品信息图", "selling point") => "selling-points",
+            var value when value.Contains("A+", StringComparison.OrdinalIgnoreCase) => "aplus",
+            var value when ContainsAny(value, "亚马逊场景图", "商品场景图", "生活方式图", "场景类商品图") => "amazon-scene",
+            var value when ContainsAny(value, "种草", "好物分享", "好物安利") => "china-seeding",
+            var value when ContainsAny(value, "淘宝主图", "天猫主图", "京东主图", "拼多多主图", "抖音电商主图", "小红书电商主图", "直通车主图", "促销主图", "商品主图") => "china-main-image",
+            var value when value.Contains("套图", StringComparison.Ordinal) => "suite",
+            var value when ContainsAny(value, "白底图", "纯白背景", "去背景", "抠图换白底", "亚马逊白底", "平台白底") => "white-background",
+            _ => string.Empty
+        };
+        if (inferred.Length > 0)
+        {
+            return inferred;
+        }
+
+        const string skillMarker = "已选 Skill：";
+        var skillStart = userInput.IndexOf(skillMarker, StringComparison.Ordinal);
+        var selected = skillStart < 0
+            ? string.Empty
+            : userInput[(skillStart + skillMarker.Length)..].Split('\n', 2)[0].Trim();
+        return selected is "suite" or "selling-points" or "aplus" or "amazon-scene" or
+            "china-main-image" or "china-seeding" or "white-background"
+            ? selected
+            : string.Empty;
+    }
+
+    private static bool ContainsAny(string value, params string[] terms) =>
+        terms.Any(term => value.Contains(term, StringComparison.OrdinalIgnoreCase));
 
     private static string FakePromptSet(string userInput)
     {
-        const string marker = "【layoutAmount】：";
+        const string marker = "【promptCount】：";
         var start = userInput.IndexOf(marker, StringComparison.Ordinal);
         var count = start < 0
             ? 4
             : int.TryParse(
                 userInput[(start + marker.Length)..].Split('\n', 2)[0].Trim(),
                 out var parsed)
-                ? Math.Clamp(parsed, 1, 6)
+                ? Math.Clamp(parsed, 1, 8)
                 : 4;
         var prompts = new[]
         {
-            new { prompt = "Centered ecommerce hero composition with a premium textured blue background and faithful product details.", selling_point = "封面展示" },
-            new { prompt = "Feature-led card composition explaining one visible customer benefit with concise English image text.", selling_point = "核心卖点" },
-            new { prompt = "Macro craftsmanship composition highlighting visible material and construction details.", selling_point = "工艺细节" },
-            new { prompt = "Lifestyle composition showing a credible United States usage scenario while preserving the product.", selling_point = "使用场景" },
-            new { prompt = "Comparison-ready composition showing scale and included components without unsupported claims.", selling_point = "规格展示" },
-            new { prompt = "Alternative campaign composition with a distinct camera angle and faithful product details.", selling_point = "场景延展" }
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 1.", selling_point = "结果一" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 2.", selling_point = "结果二" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 3.", selling_point = "结果三" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 4.", selling_point = "结果四" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 5.", selling_point = "结果五" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 6.", selling_point = "结果六" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 7.", selling_point = "结果七" },
+            new { prompt = "Create a faithful ecommerce composition following every rule in the selected Skill; variation 8.", selling_point = "结果八" }
         };
         return JsonSerializer.Serialize(new { prompts = prompts.Take(count) });
     }

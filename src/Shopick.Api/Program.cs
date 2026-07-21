@@ -49,6 +49,7 @@ app.MapGet("/health", (SkillLoader loader) => Results.Ok(new
 {
     status = "ok",
     skillReady = loader.IsReady,
+    installedSkills = loader.InstalledSkillIds,
     fakeGeneration = OpenAiImageClient.IsFakeMode,
     agentArchitecture = "plan-execute"
 }));
@@ -86,15 +87,21 @@ static async Task<IResult> HandleGeneration(
         var prompt = FormValue(
             form["prompt"].ToString(),
             string.IsNullOrWhiteSpace(skillId)
-                ? "请根据本次对话提供跨境电商视觉建议。"
+                ? "请根据本次对话提供电商视觉建议。"
                 : $"请使用 {skillId} 完成本次创作。");
         var salesRegion = FormValue(form["salesRegion"].ToString(), "United States");
         var language = FormValue(form["language"].ToString(), "English");
         var platform = FormValue(form["platform"].ToString(), "Amazon");
         var supportsAPlus = skillId is "suite" or "aplus";
         var aPlusType = supportsAPlus
-            ? FormValue(form["aPlusType"].ToString(), "高级 A+（1464 × 600）")
+            ? FormValue(form["aPlusType"].ToString(), "高级 A+（1460 × 600）")
             : string.Empty;
+        aPlusType = aPlusType switch
+        {
+            "高级 A+（1464 × 600）" => "高级 A+（1460 × 600）",
+            "普通 A+（960 × 600）" => "普通 A+（970 × 600）",
+            _ => aPlusType
+        };
         var mobileValue = form["generateMobileAPlus"].ToString();
         var hasMobileValue = bool.TryParse(mobileValue, out var generateMobileAPlus);
         var generationCountValue = form["generationCount"].ToString();
@@ -104,6 +111,9 @@ static async Task<IResult> HandleGeneration(
             "suite",
             "selling-points",
             "aplus",
+            "amazon-scene",
+            "china-main-image",
+            "china-seeding",
             "white-background",
             "video-replica",
             "video-talking"
@@ -111,8 +121,8 @@ static async Task<IResult> HandleGeneration(
         var creationModes = new HashSet<string> { "agent", "image", "video" };
         var aPlusTypes = new HashSet<string>
         {
-            "高级 A+（1464 × 600）",
-            "普通 A+（960 × 600）"
+            "高级 A+（1460 × 600）",
+            "普通 A+（970 × 600）"
         };
         var allowedImageTypes = new HashSet<string>
         {
@@ -157,9 +167,9 @@ static async Task<IResult> HandleGeneration(
         }
 
         if (!string.IsNullOrWhiteSpace(generationCountValue) &&
-            (!int.TryParse(generationCountValue, out generationCount) || generationCount is < 1 or > 6))
+            (!int.TryParse(generationCountValue, out generationCount) || generationCount is < 1 or > 8))
         {
-            return Results.BadRequest(new { error = "generationCount 必须是 1 到 6 的整数。" });
+            return Results.BadRequest(new { error = "generationCount 必须是 1 到 8 的整数。" });
         }
 
         generateMobileAPlus = supportsAPlus && generateMobileAPlus;

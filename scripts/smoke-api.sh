@@ -29,7 +29,6 @@ cleanup() {
 trap cleanup EXIT
 
 SHOPICK_FAKE_GENERATION=1 \
-SHOPICK_SKILL_PATH="$ROOT/skills/ecommerce-image-set/SKILL.md" \
 SHOPICK_OUTPUT_PATH="$OUTPUT" \
 SHOPICK_MEMORY_PATH="$MEMORY" \
 SHOPICK_CONTEXT_COMPACT_CHARS=1000 \
@@ -54,6 +53,10 @@ import sys
 payload = json.loads(sys.argv[1])
 assert payload["status"] == "ok", payload
 assert payload["skillReady"] is True, payload
+assert set(payload["installedSkills"]) == {
+    "suite", "selling-points", "aplus", "amazon-scene",
+    "china-main-image", "china-seeding", "white-background"
+}, payload
 assert payload["fakeGeneration"] is True, payload
 assert payload["agentArchitecture"] == "plan-execute", payload
 PY
@@ -64,7 +67,7 @@ STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
   -F "salesRegion=日本（Japan）" \
   -F "language=日语（Japanese）" \
   -F "platform=Rakuten" \
-  -F "aPlusType=高级 A+（1464 × 600）" \
+  -F "aPlusType=高级 A+（1460 × 600）" \
   -F "generateMobileAPlus=true" \
   -F "images=@$INPUT;type=image/png" \
   "http://127.0.0.1:$PORT/v1/agent")"
@@ -87,6 +90,8 @@ assert payload["images"] == [], payload
 assert payload["videos"] == [], payload
 assert "上传" in payload["message"], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
+assert "Skill" in payload["plan"]["intent"], payload
+assert "未提供素材" in payload["plan"]["asset_understanding"], payload
 PY
 
 RAW_IMAGE_RESPONSE="$(curl --fail --silent \
@@ -108,6 +113,8 @@ assert len(payload["images"]) == 2, payload
 assert payload["videos"] == [], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["image"], payload
 assert "裸生图模型" in payload["message"], payload
+assert "直接生成" in payload["plan"]["intent"], payload
+assert "未提供素材" in payload["plan"]["asset_understanding"], payload
 PY
 
 DIRECT_AGENT_RESPONSE="$(curl --fail --silent \
@@ -128,6 +135,7 @@ assert payload["images"] == [], payload
 assert payload["videos"] == [], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
 assert "构图" in payload["message"], payload
+assert "视觉设计建议" in payload["plan"]["intent"], payload
 PY
 
 REFUSAL_RESPONSE="$(curl --fail --silent \
@@ -148,7 +156,7 @@ payload = json.loads(sys.argv[1])
 assert payload["images"] == [], payload
 assert payload["videos"] == [], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["respond"], payload
-assert "只处理跨境电商视觉设计" in payload["message"], payload
+assert "只处理电商视觉设计" in payload["message"], payload
 PY
 
 LONG_PROMPT="$(python3 - <<'PY'
@@ -165,7 +173,7 @@ RESPONSE="$(curl --fail --silent \
   -F "salesRegion=日本（Japan）" \
   -F "language=日语（Japanese）" \
   -F "platform=Rakuten" \
-  -F "aPlusType=高级 A+（1464 × 600）" \
+  -F "aPlusType=高级 A+（1460 × 600）" \
   -F "generateMobileAPlus=true" \
   -F "images=@$INPUT;type=image/png" \
   "http://127.0.0.1:$PORT/v1/agent")"
@@ -177,17 +185,150 @@ import sys
 payload = json.loads(sys.argv[1])
 assert len(payload["images"]) == 3, payload
 assert payload["videos"] == [], payload
-assert "封面展示" in payload["message"], payload
+assert "已调用 suite" in payload["message"], payload
 assert "日本（Japan）" in payload["message"], payload
 assert "日语（Japanese）" in payload["message"], payload
 assert "Rakuten" in payload["message"], payload
-assert "高级 A+（1464 × 600）" in payload["message"], payload
+assert "高级 A+（1460 × 600）" in payload["message"], payload
 assert "手机 A+" in payload["message"], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert payload["plan"]["selected_skill"] == "suite", payload
 assert "skill → image" in payload["planSummary"], payload
+assert "suite Skill" in payload["plan"]["intent"], payload
+assert "已提供商品参考图" in payload["plan"]["asset_understanding"], payload
 print(payload["images"][0])
 PY
 )"
+
+AMAZON_SCENE_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "conversationId=smoke-amazon-scene-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=2" \
+  -F "prompt=生成两张亚马逊场景图，展示真实厨房使用环境" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$AMAZON_SCENE_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 2, payload
+assert payload["plan"]["selected_skill"] == "amazon-scene", payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert "已调用 amazon-scene" in payload["message"], payload
+PY
+
+CHINA_MAIN_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "conversationId=smoke-china-main-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=2" \
+  -F "prompt=生成两张淘宝商品主图，突出新品促销" \
+  -F "salesRegion=中国（China）" \
+  -F "language=中文（Chinese）" \
+  -F "platform=淘宝" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$CHINA_MAIN_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 2, payload
+assert payload["plan"]["selected_skill"] == "china-main-image", payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert "已调用 china-main-image" in payload["message"], payload
+PY
+
+CHINA_SEEDING_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "conversationId=smoke-china-seeding-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=8" \
+  -F "prompt=为一款米白色桌面收纳盒生成八张国内种草组图" \
+  -F "salesRegion=中国（China）" \
+  -F "language=中文（Chinese）" \
+  -F "platform=小红书" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$CHINA_SEEDING_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 8, payload
+assert payload["plan"]["selected_skill"] == "china-seeding", payload
+assert "未提供素材" in payload["plan"]["asset_understanding"], payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert "已调用 china-seeding" in payload["message"], payload
+PY
+
+WHITE_BACKGROUND_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "conversationId=smoke-white-background-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=2" \
+  -F "prompt=把商品抠图换成纯白背景，生成两张白底图" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$WHITE_BACKGROUND_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert len(payload["images"]) == 2, payload
+assert payload["plan"]["selected_skill"] == "white-background", payload
+assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
+assert "已调用 white-background" in payload["message"], payload
+PY
+
+SELLING_POINT_CONFLICT_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=china-main-image" \
+  -F "conversationId=smoke-selling-point-conflict-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=1" \
+  -F "prompt=生成一张淘宝商品卖点图" \
+  -F "salesRegion=中国（China）" \
+  -F "language=中文（Chinese）" \
+  -F "platform=淘宝" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$SELLING_POINT_CONFLICT_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["plan"]["selected_skill"] == "selling-points", payload
+assert len(payload["images"]) == 1, payload
+PY
+
+MAIN_IMAGE_BACKGROUND_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=white-background" \
+  -F "conversationId=smoke-main-image-background-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=1" \
+  -F "prompt=生成一张淘宝商品主图，背景使用纯白色" \
+  -F "salesRegion=中国（China）" \
+  -F "language=中文（Chinese）" \
+  -F "platform=淘宝" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$MAIN_IMAGE_BACKGROUND_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+assert payload["plan"]["selected_skill"] == "china-main-image", payload
+assert len(payload["images"]) == 1, payload
+PY
 
 curl --fail --silent \
   -H "Authorization: Bearer smoke-token" \
@@ -228,7 +369,7 @@ TOO_MANY_STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
 INVALID_COUNT_STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
   -H "Authorization: Bearer smoke-token" \
   -F "creationMode=image" \
-  -F "generationCount=7" \
+  -F "generationCount=9" \
   -F "prompt=生成商品图" \
   "http://127.0.0.1:$PORT/v1/agent")"
 [[ "$INVALID_COUNT_STATUS" == "400" ]]
@@ -257,6 +398,7 @@ assert payload["images"] == [], payload
 assert len(payload["videos"]) == 1, payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["video"], payload
 assert "video" in payload["planSummary"], payload
+assert "商品短视频" in payload["plan"]["intent"], payload
 print(payload["videos"][0])
 PY
 )"
@@ -271,5 +413,5 @@ import sys
 
 assert pathlib.Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 assert pathlib.Path(sys.argv[2]).read_bytes()[4:12] == b"ftypmp42"
-print("Shopick.Api smoke test passed: auth, plan, memory compaction, skill/raw-image/video/respond routes, limits, and downloads verified")
+print("Shopick.Api smoke test passed: all installed skills, automatic routing, new-skill conflict priority, intent, asset understanding, memory compaction, raw-image/video/respond routes, limits, and downloads verified")
 PY

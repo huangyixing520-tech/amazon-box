@@ -1,6 +1,6 @@
 # Shopick AI 工作室
 
-面向 Windows 11 的 C# + WPF 跨境电商套图桌面产品 MVP。界面采用固定深色主题和高饱和度蓝色品牌色。
+面向 Windows 11 的 C# + WPF 电商视觉设计桌面产品 MVP。界面采用固定深色主题和高饱和度蓝色品牌色。
 
 ## 已完成
 
@@ -8,8 +8,8 @@
 - 首页和生成页严格复用同一套大输入框；输入框内的加号会打开 Windows 本地文件选择器，也支持拖放，最多选择 6 张商品图。
 - 输入框支持在 Agent 模式、图片生成、视频生成三种创作模式间切换，首页和生成页共用同一套交互。
 - 输入框内的“品牌基因”按钮集中管理销售国家/地区、内容语言、发布平台和条件式 A+ 设置，国家会联动当地语言，三项均可直接输入自定义值。
-- “技能”菜单和首页纯文字快捷项包含电商套图、亚马逊 A+图、卖点图、白底图、视频复刻、带货口播六项能力，并与输入框状态联动。
-- 电商套图和亚马逊 A+图支持选择高级 A+（1464 × 600）或普通 A+（960 × 600）；高级 A+ 可额外勾选对应手机 A+。
+- “技能”菜单和首页纯文字快捷项包含亚马逊套图、亚马逊 A+ 图、亚马逊卖点图、亚马逊场景图、国内电商主图、国内种草图、白底图、视频复刻和带货口播九项能力，并与输入框状态联动。
+- 亚马逊套图和亚马逊 A+图支持选择高级 A+（1460 × 600）或普通 A+（970 × 600）；高级 A+ 可额外勾选对应手机 A+。
 - 发送后进入对话生成页，展示用户消息、模型回复和四宫格图片结果。
 - 点击对话缩略图会打开独立的全窗口结果预览，不会向既有对话流插入临时内容；预览支持上一张、下一张、下载、重新编辑和重新生成。
 - “重新编辑”会在预览底部展开输入框；“重新生成”会沿用原商品图、技能与品牌基因，在原会话中直接追加一次生成任务。
@@ -19,8 +19,8 @@
 - 用户头像菜单、积分、余额和退出登录状态。
 - Windows 11 深色系统标题栏、圆角窗口和高 DPI 清单。
 - Inno Setup 安装包脚本，按当前用户安装，不需要管理员权限。
-- 已内置正式跨境电商套图 Skill 及三份参考词库的 ASP.NET Core 适配服务。
-- 已接入仅服务跨境电商视觉设计的无 ReAct Single Agent：LLM 一次性 Plan、会话记忆、自动上下文压缩，并在 Skill、裸生图、裸生视频或直接回复之间路由。
+- 已安装 `amazon-image-skill`、`amazon-scene-image`、`jianying-china-ecommerce-image-templates`、`jianying-seeding-image` 和 `whitebgimage`，并保留原跨境电商套图 Skill 作为兼容回退。
+- 已接入仅服务电商视觉设计的无 ReAct Single Agent：LLM 一次性 Plan、会话记忆、自动上下文压缩，并在 Skill、裸生图、裸生视频或直接回复之间路由。
 - GitHub Actions Windows 流水线，可生成 Inno Setup 安装程序。
 
 ## 运行
@@ -44,9 +44,9 @@ $env:OPENAI_API_KEY="your-server-side-key"
 dotnet run --project .\src\Shopick.Api\Shopick.Api.csproj --urls http://127.0.0.1:5080
 ```
 
-随后在桌面端设置页把 Skill 服务地址填为 `http://127.0.0.1:5080`。后端会加载会话记忆，必要时压缩上下文，再由 LLM 生成一次性 Plan。Agent 模式会选择 `respond`、`skill → image`、`image` 或 `video`；用户显式选择图片或视频模式时直接走对应裸模型。系统只响应跨境电商视觉设计需求，没有 ReAct 循环或多 Agent 编排。
+随后在桌面端设置页把 Skill 服务地址填为 `http://127.0.0.1:5080`。后端会加载会话记忆，必要时压缩上下文，再由 LLM 生成一次性 Plan。Agent 模式会输出 `selected_skill` 并选择 `respond`、`skill → image`、`image` 或 `video`；用户显式选择图片或视频模式时直接走对应裸模型。系统只响应电商视觉设计需求，没有 ReAct 循环或多 Agent 编排。
 
-默认文本模型为 `gpt-5.6`、生图模型为 `gpt-image-2`、视频模型为 `sora-2`，可通过 `OPENAI_TEXT_MODEL`、`OPENAI_IMAGE_MODEL` 和 `OPENAI_VIDEO_MODEL` 修改。如需从仓库外加载 Skill，将 `SHOPICK_SKILL_PATH` 指向完整 Skill 的 `SKILL.md`。正式部署时建议同时配置 `SHOPICK_API_TOKEN`。
+默认文本模型为 `gpt-5.6`、生图模型为 `gpt-image-2`、视频模型为 `sora-2`，可通过 `OPENAI_TEXT_MODEL`、`OPENAI_IMAGE_MODEL` 和 `OPENAI_VIDEO_MODEL` 修改。服务按 `skillId` 从仓库 `skills/` 下加载对应 Skill；`SHOPICK_SKILL_PATH` 仍可覆盖亚马逊套图 Skill。正式部署时建议同时配置 `SHOPICK_API_TOKEN`。
 
 会话记忆默认保存在服务端本地应用数据目录，可用 `SHOPICK_MEMORY_PATH` 修改。上下文超过 12 轮或 12000 字符时自动压缩，可用 `SHOPICK_CONTEXT_COMPACT_CHARS` 调整阈值。
 

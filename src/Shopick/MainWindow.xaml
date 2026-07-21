@@ -26,11 +26,18 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                <Setter TargetName="Root" Property="Background" Value="#F1F3F5" />
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#9DDDE7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Background" Value="#F4F5F6" />
+                                <Setter TargetName="Root" Property="Opacity" Value="0.48" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -58,6 +65,13 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.76" />
                             </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#9DDDE7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Background" Value="#F4F5F6" />
+                                <Setter TargetName="Root" Property="Opacity" Value="0.48" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -79,7 +93,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                <Setter TargetName="Root" Property="Background" Value="#EEF1F3" />
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -92,10 +106,10 @@
         </Style>
 
         <Style x:Key="ComposerCapsuleButtonStyle" TargetType="Button">
-            <Setter Property="Padding" Value="11,8" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="#33425A" />
+            <Setter Property="Padding" Value="11,7" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E6E8EB" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -106,17 +120,24 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                CornerRadius="9">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#182231" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#4A6386" />
+                                <Setter TargetName="Root" Property="Background" Value="#F3F5F6" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#D8DDE1" />
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#9DDDE7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Background" Value="#F4F5F6" />
+                                <Setter TargetName="Root" Property="Opacity" Value="0.48" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -125,10 +146,10 @@
         </Style>
 
         <Style x:Key="ComposerCapsuleToggleStyle" TargetType="primitives:ToggleButton">
-            <Setter Property="Padding" Value="11,8" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="#33425A" />
+            <Setter Property="Padding" Value="11,7" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E6E8EB" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -139,22 +160,29 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                CornerRadius="9">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#182231" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#4A6386" />
+                                <Setter TargetName="Root" Property="Background" Value="#F3F5F6" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#D8DDE1" />
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#15223A" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                <Setter Property="Foreground" Value="#D9E8FF" />
+                                <Setter TargetName="Root" Property="Background" Value="#EAF8FA" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#9DDDE7" />
+                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#9DDDE7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Background" Value="#F4F5F6" />
+                                <Setter TargetName="Root" Property="Opacity" Value="0.48" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -165,20 +193,17 @@
         <DataTemplate x:Key="ComposerTemplate">
             <StackPanel>
                 <Border x:Name="ComposerBorder"
-                        Padding="14"
-                        Background="{StaticResource SurfaceBrush}"
-                        BorderBrush="{StaticResource BorderBrush}"
+                        Padding="20"
+                        Background="#F7FFFFFF"
+                        BorderBrush="#0D000000"
                         BorderThickness="1"
-                        CornerRadius="16"
+                        CornerRadius="24"
                         AllowDrop="True"
                         DragOver="Composer_DragOver"
                         Drop="Composer_Drop">
                     <StackPanel>
-                        <Border Padding="12"
-                                Background="#0D121A"
-                                BorderBrush="#202A3A"
-                                BorderThickness="1"
-                                CornerRadius="12">
+                        <Border Background="Transparent"
+                                BorderThickness="0">
                             <StackPanel>
                         <ItemsControl Margin="0,0,0,10"
                                       ItemsSource="{Binding ComposerImages}"
@@ -219,21 +244,83 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <Grid MinHeight="82">
+                        <Grid MinHeight="96">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0"
+                                    Width="50"
+                                    Height="66"
+                                    Margin="2,2,0,0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Click="AddImages_Click"
+                                    Background="#F1F3F5"
+                                    BorderBrush="#E7E9EC"
+                                    BorderThickness="1"
+                                    Cursor="Hand"
+                                    ToolTip="添加图片，最多 6 张">
+                                <Button.RenderTransform>
+                                    <RotateTransform Angle="-7" CenterX="25" CenterY="33" />
+                                </Button.RenderTransform>
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="UploadCard"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="4">
+                                            <Grid>
+                                                <TextBlock Text="+"
+                                                           Foreground="#87919C"
+                                                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                                                           FontSize="23"
+                                                           FontWeight="Light"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <Border Margin="0,0,5,5"
+                                                        Padding="4,1"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Bottom"
+                                                        Background="#E5E8EA"
+                                                        CornerRadius="4">
+                                                    <TextBlock Text="{Binding ComposerImages.Count, StringFormat={}{0}/6}"
+                                                               Foreground="#747F89"
+                                                               FontSize="8" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="UploadCard" Property="Background" Value="#E8EBEE" />
+                                                <Setter TargetName="UploadCard" Property="BorderBrush" Value="#CDD3D8" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="UploadCard" Property="Opacity" Value="0.72" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
                             <TextBox x:Name="PromptTextBox"
+                                     Grid.Column="1"
                                      Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}"
-                                     Padding="2,0"
+                                     Padding="10,0,2,0"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"
                                      VerticalScrollBarVisibility="Auto"
-                                     FontSize="15"
+                                     FontSize="14"
                                      KeyDown="PromptTextBox_KeyDown" />
-                            <TextBlock Margin="2,1,20,0"
+                            <TextBlock Grid.Column="1"
+                                       Margin="10,1,20,0"
                                        Text="{Binding ComposerHint}"
-                                       Foreground="#8C98AA"
-                                       FontSize="15"
+                                       Foreground="#9AA3AC"
+                                       FontSize="14"
                                        TextWrapping="Wrap"
                                        IsHitTestVisible="False"
                                        Visibility="{Binding IsPromptEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -245,42 +332,22 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <Button Grid.Column="0"
-                                    Width="40"
-                                    Height="40"
-                                    Padding="0"
-                                    Click="AddImages_Click"
-                                    Style="{StaticResource ComposerCapsuleButtonStyle}"
-                                    ToolTip="添加图片，最多 6 张">
-                                <TextBlock Text="+" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Light" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Button>
-                            <TextBlock Grid.Column="1"
-                                       Margin="8,0,0,0"
-                                       Text="{Binding ComposerImages.Count, StringFormat={}{0}/6}"
-                                       Foreground="#78869A"
-                                       FontSize="11"
-                                       VerticalAlignment="Center"
-                                       IsHitTestVisible="False" />
-
                             <primitives:ToggleButton x:Name="ModeMenuButton"
-                                                     Grid.Column="2"
-                                                     Margin="12,0,0,0"
+                                                     Grid.Column="0"
                                                      Style="{StaticResource ComposerCapsuleToggleStyle}"
                                                      IsChecked="{Binding IsModeMenuOpen, Mode=TwoWay}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding SelectedCreationMode.Glyph}" FontSize="14" Foreground="#69A6FF" />
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding SelectedCreationMode.Glyph}" FontSize="14" Foreground="{StaticResource AccentBrush}" />
                                     <TextBlock Margin="7,0,0,0" Text="{Binding SelectedCreationMode.Name}" FontSize="12" FontWeight="SemiBold" />
                                     <TextBlock Margin="8,1,0,0" FontFamily="Segoe Fluent Icons" Text="&#xE70D;" FontSize="10" />
                                 </StackPanel>
                             </primitives:ToggleButton>
 
-                            <primitives:Popup Grid.Column="2"
+                            <primitives:Popup Grid.Column="0"
                                               PlacementTarget="{Binding ElementName=ComposerBorder}"
                                               Placement="Top"
                                               VerticalOffset="-8"
@@ -291,12 +358,12 @@
                                               IsOpen="{Binding IsModeMenuOpen, Mode=TwoWay}">
                                 <Border Width="232"
                                         Padding="8"
-                                        Background="#FF18202D"
-                                        BorderBrush="#3B4B67"
+                                        Background="#FFFFFFFF"
+                                        BorderBrush="#E1E4E7"
                                         BorderThickness="1"
                                         CornerRadius="14">
                                     <StackPanel>
-                                        <TextBlock Margin="8,6,8,8" Text="创作类型" Foreground="#8592A5" FontSize="11" />
+                                        <TextBlock Margin="8,6,8,8" Text="创作类型" Foreground="#8A949E" FontSize="11" />
                                         <ItemsControl ItemsSource="{Binding CreationModes}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -322,10 +389,10 @@
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
                                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="ModeItem" Property="Background" Value="#242D3B" />
+                                                                        <Setter TargetName="ModeItem" Property="Background" Value="#F3F5F6" />
                                                                     </Trigger>
                                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter TargetName="ModeItem" Property="Background" Value="#142540" />
+                                                                        <Setter TargetName="ModeItem" Property="Background" Value="#EAF8FA" />
                                                                         <Setter TargetName="ModeCheck" Property="Visibility" Value="Visible" />
                                                                     </DataTrigger>
                                                                 </ControlTemplate.Triggers>
@@ -340,7 +407,7 @@
                             </primitives:Popup>
 
                             <primitives:ToggleButton x:Name="BrandGeneButton"
-                                                     Grid.Column="3"
+                                                     Grid.Column="1"
                                                      Margin="8,0,0,0"
                                                      Style="{StaticResource ComposerCapsuleToggleStyle}">
                                 <StackPanel Orientation="Horizontal">
@@ -349,7 +416,7 @@
                                 </StackPanel>
                             </primitives:ToggleButton>
 
-                            <primitives:Popup Grid.Column="3"
+                            <primitives:Popup Grid.Column="1"
                                               PlacementTarget="{Binding ElementName=ComposerBorder}"
                                               Placement="Top"
                                               VerticalOffset="-8"
@@ -360,8 +427,8 @@
                                               IsOpen="{Binding IsChecked, ElementName=BrandGeneButton, Mode=TwoWay}">
                                 <Border Width="{Binding ActualWidth, ElementName=ComposerBorder}"
                                         Padding="16"
-                                        Background="#FF18202D"
-                                        BorderBrush="#3B4B67"
+                                        Background="#FFFFFFFF"
+                                        BorderBrush="#E1E4E7"
                                         BorderThickness="1"
                                         CornerRadius="14">
                                     <StackPanel>
@@ -435,18 +502,18 @@
                             </primitives:Popup>
 
                             <primitives:ToggleButton x:Name="SkillMenuButton"
-                                                     Grid.Column="4"
+                                                     Grid.Column="2"
                                                      Margin="8,0,0,0"
                                                      Style="{StaticResource ComposerCapsuleToggleStyle}"
                                                      IsChecked="{Binding IsSkillMenuOpen, Mode=TwoWay}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE90F;" FontSize="14" />
                                     <TextBlock Margin="7,0,0,0" Text="技能" FontSize="12" FontWeight="SemiBold" />
-                                    <TextBlock Margin="5,0,0,0" Text="{Binding SelectedSkill.Name, StringFormat=· {0}}" Foreground="#8FB9F5" FontSize="11" />
+                                    <TextBlock Margin="5,0,0,0" Text="{Binding SelectedSkill.Name, StringFormat=· {0}}" Foreground="{StaticResource AccentBrush}" FontSize="11" />
                                 </StackPanel>
                             </primitives:ToggleButton>
 
-                            <primitives:Popup Grid.Column="4"
+                            <primitives:Popup Grid.Column="2"
                                               PlacementTarget="{Binding ElementName=ComposerBorder}"
                                               Placement="Top"
                                               VerticalOffset="-8"
@@ -457,14 +524,14 @@
                                               IsOpen="{Binding IsSkillMenuOpen, Mode=TwoWay}">
                                 <Border Width="430"
                                         Padding="10"
-                                        Background="#FF18202D"
-                                        BorderBrush="#3B4B67"
+                                        Background="#FFFFFFFF"
+                                        BorderBrush="#E1E4E7"
                                         BorderThickness="1"
                                         CornerRadius="14">
                                     <StackPanel>
                                         <Grid Margin="8,5,8,9">
                                             <TextBlock Text="Shopick 技能" FontSize="13" FontWeight="SemiBold" />
-                                            <TextBlock HorizontalAlignment="Right" Text="可不选择" Foreground="#8592A5" FontSize="11" VerticalAlignment="Center" />
+                                            <TextBlock HorizontalAlignment="Right" Text="可不选择" Foreground="#8A949E" FontSize="11" VerticalAlignment="Center" />
                                         </Grid>
                                         <ItemsControl ItemsSource="{Binding SkillMenuOptions}">
                                             <ItemsControl.ItemTemplate>
@@ -483,22 +550,22 @@
                                                                 <Border x:Name="SkillItem" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="10">
                                                                     <Grid>
                                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="22" /></Grid.ColumnDefinitions>
-                                                                        <Border Width="28" Height="28" Background="#172949" CornerRadius="8">
-                                                                            <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding Glyph}" Foreground="#69A6FF" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                        <Border Width="28" Height="28" Background="#EAF8FA" CornerRadius="8">
+                                                                            <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                                         </Border>
                                                                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                                                             <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" />
-                                                                            <TextBlock Margin="0,3,0,0" Text="{Binding Description}" Foreground="#8C98AA" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                                                            <TextBlock Margin="0,3,0,0" Text="{Binding Description}" Foreground="#8A949E" FontSize="10" TextTrimming="CharacterEllipsis" />
                                                                         </StackPanel>
                                                                         <TextBlock x:Name="SkillCheck" Grid.Column="2" FontFamily="Segoe Fluent Icons" Text="&#xE73E;" FontSize="12" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
                                                                     </Grid>
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
                                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="SkillItem" Property="Background" Value="#242D3B" />
+                                                                        <Setter TargetName="SkillItem" Property="Background" Value="#F3F5F6" />
                                                                     </Trigger>
                                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter TargetName="SkillItem" Property="Background" Value="#142540" />
+                                                                        <Setter TargetName="SkillItem" Property="Background" Value="#EAF8FA" />
                                                                         <Setter TargetName="SkillCheck" Property="Visibility" Value="Visible" />
                                                                     </DataTrigger>
                                                                 </ControlTemplate.Triggers>
@@ -512,9 +579,9 @@
                                 </Border>
                             </primitives:Popup>
 
-                            <ComboBox Grid.Column="5"
+                            <ComboBox Grid.Column="3"
                                       Width="74"
-                                      Height="40"
+                                      Height="36"
                                       Margin="8,0,0,0"
                                       ItemsSource="{Binding GenerationCounts}"
                                       SelectedItem="{Binding GenerationCount}"
@@ -523,11 +590,11 @@
                                       Style="{StaticResource FormComboBoxStyle}"
                                       ToolTip="生成张数" />
 
-                            <Button Grid.Column="7"
+                            <Button Grid.Column="5"
                                     Width="40"
                                     Height="40"
                                     Command="{Binding SendCommand}"
-                                    Background="{StaticResource AccentBrush}"
+                                    Background="#0F1419"
                                     Foreground="White"
                                     BorderThickness="0"
                                     Cursor="Hand"
@@ -539,14 +606,15 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                                                <Setter TargetName="Root" Property="Background" Value="#273039" />
                                             </Trigger>
                                             <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentPressedBrush}" />
+                                                <Setter TargetName="Root" Property="Background" Value="#05080B" />
                                                 <Setter TargetName="Root" Property="Opacity" Value="0.84" />
                                             </Trigger>
                                             <Trigger Property="IsEnabled" Value="False">
-                                                <Setter TargetName="Root" Property="Opacity" Value="0.32" />
+                                                <Setter TargetName="Root" Property="Background" Value="#E3E6E8" />
+                                                <Setter TargetName="Root" Property="Opacity" Value="1" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -557,7 +625,7 @@
 
                         <TextBlock Margin="2,9,0,0"
                                    Text="{Binding ComposerNotice}"
-                                   Foreground="#86B7FF"
+                                   Foreground="{StaticResource AccentBrush}"
                                    FontSize="11"
                                    TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding HasComposerNotice, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -606,11 +674,11 @@
 
                     <Border Margin="0,8,0,0"
                             Padding="10,7"
-                            Background="#10203A"
+                            Background="#EAF8FA"
                             CornerRadius="8"
                             Visibility="{Binding HasContextSummary, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock Text="{Binding ContextSummary}"
-                                   Foreground="#9EC6FF"
+                                   Foreground="#008DAA"
                                    FontSize="11"
                                    TextWrapping="Wrap" />
                     </Border>
@@ -627,7 +695,7 @@
                                         Height="184"
                                         Margin="0,0,10,10"
                                         Padding="0"
-                                        Background="#0C1119"
+                                        Background="#FFFFFF"
                                         BorderBrush="{StaticResource BorderBrush}"
                                         BorderThickness="1"
                                         Command="{Binding DataContext.PreviewImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -668,7 +736,7 @@
                                         Margin="0,0,10,10"
                                         Padding="14,0"
                                         HorizontalContentAlignment="Stretch"
-                                        Background="#141C29"
+                                        Background="#FFFFFF"
                                         BorderBrush="{StaticResource BorderBrush}"
                                         BorderThickness="1"
                                         Command="{Binding DataContext.OpenVideoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -681,14 +749,14 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="32" Height="32" Background="#1D4E91" CornerRadius="9">
-                                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE768;" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Border Width="32" Height="32" Background="#EAF8FA" CornerRadius="9">
+                                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE768;" Foreground="{StaticResource AccentBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
                                             <TextBlock Text="视频结果" FontWeight="SemiBold" FontSize="12" />
                                             <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <TextBlock Grid.Column="2" FontFamily="Segoe Fluent Icons" Text="&#xE8A7;" Foreground="#8FB9F5" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" FontFamily="Segoe Fluent Icons" Text="&#xE8A7;" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>
@@ -702,19 +770,19 @@
                             <ColumnDefinition />
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Height="154" Margin="0,0,10,0" Background="#171E29" CornerRadius="12" />
-                        <Border Grid.Column="1" Height="154" Margin="0,0,10,0" Background="#171E29" CornerRadius="12" />
-                        <Border Grid.Column="2" Height="154" Margin="0,0,10,0" Background="#171E29" CornerRadius="12" />
-                        <Border Grid.Column="3" Height="154" Background="#171E29" CornerRadius="12" />
+                        <Border Grid.Column="0" Height="154" Margin="0,0,10,0" Background="#EDF1F4" CornerRadius="12" />
+                        <Border Grid.Column="1" Height="154" Margin="0,0,10,0" Background="#EDF1F4" CornerRadius="12" />
+                        <Border Grid.Column="2" Height="154" Margin="0,0,10,0" Background="#EDF1F4" CornerRadius="12" />
+                        <Border Grid.Column="3" Height="154" Background="#EDF1F4" CornerRadius="12" />
                     </Grid>
                 </StackPanel>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsUser}" Value="True">
                     <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
-                    <Setter TargetName="Bubble" Property="Background" Value="#16223A" />
-                    <Setter TargetName="Bubble" Property="BorderBrush" Value="#24487E" />
-                    <Setter TargetName="RoleMark" Property="Background" Value="#2B3444" />
+                    <Setter TargetName="Bubble" Property="Background" Value="#EAF5FF" />
+                    <Setter TargetName="Bubble" Property="BorderBrush" Value="#C4DFF8" />
+                    <Setter TargetName="RoleMark" Property="Background" Value="#3399FF" />
                     <Setter TargetName="RoleGlyph" Property="Text" Value="我" />
                     <Setter TargetName="RoleName" Property="Text" Value="你" />
                 </DataTrigger>
@@ -731,7 +799,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="#202838" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="#E9EBED" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="76" />
@@ -743,7 +811,13 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Width="36" Height="36" Background="{StaticResource AccentBrush}" CornerRadius="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Grid.Row="0" Width="36" Height="36" CornerRadius="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#00C2D6" />
+                            <GradientStop Offset="1" Color="#2389FF" />
+                        </LinearGradientBrush>
+                    </Border.Background>
                     <TextBlock Text="S" Foreground="White" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
 
@@ -752,8 +826,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource RailButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsHomeActive}" Value="True">
-                                    <Setter Property="Background" Value="#19243A" />
-                                    <Setter Property="Foreground" Value="#DCEAFF" />
+                                    <Setter Property="Background" Value="#EEF1F3" />
+                                    <Setter Property="Foreground" Value="#0F1419" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -769,8 +843,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource RailButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsGenerationActive}" Value="True">
-                                    <Setter Property="Background" Value="#19243A" />
-                                    <Setter Property="Foreground" Value="#DCEAFF" />
+                                    <Setter Property="Background" Value="#EEF1F3" />
+                                    <Setter Property="Foreground" Value="#0F1419" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -786,8 +860,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource RailButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsAssetsActive}" Value="True">
-                                    <Setter Property="Background" Value="#19243A" />
-                                    <Setter Property="Foreground" Value="#DCEAFF" />
+                                    <Setter Property="Background" Value="#EEF1F3" />
+                                    <Setter Property="Foreground" Value="#0F1419" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -803,8 +877,8 @@
                         <Style TargetType="Button" BasedOn="{StaticResource RailButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsSettingsActive}" Value="True">
-                                    <Setter Property="Background" Value="#19243A" />
-                                    <Setter Property="Foreground" Value="#DCEAFF" />
+                                    <Setter Property="Background" Value="#EEF1F3" />
+                                    <Setter Property="Foreground" Value="#0F1419" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -817,12 +891,12 @@
 
                 <Grid Grid.Row="6" Margin="0,0,0,10">
                     <Button x:Name="AccountButton" Width="46" Height="46" Command="{Binding ToggleAccountMenuCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="{Binding User.DisplayName}">
-                        <Border Width="36" Height="36" Background="#26334A" CornerRadius="18">
-                            <TextBlock Text="{Binding User.AvatarText}" Foreground="#DCEAFF" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="36" Height="36" Background="#E7ECEF" BorderBrush="#D8DDE1" BorderThickness="1" CornerRadius="18">
+                            <TextBlock Text="{Binding User.AvatarText}" Foreground="#36414A" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </Button>
                     <primitives:Popup IsOpen="{Binding IsAccountMenuOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=AccountButton}" Placement="Right" HorizontalOffset="12" VerticalOffset="-180" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Panel.ZIndex="20000">
-                        <Border Width="292" Padding="16" Background="#FF171D27" BorderBrush="#344158" BorderThickness="1" CornerRadius="14">
+                        <Border Width="292" Padding="16" Background="#FFFFFFFF" BorderBrush="#E1E4E7" BorderThickness="1" CornerRadius="14">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="42" Height="42" Background="{StaticResource AccentBrush}" CornerRadius="21">
@@ -835,10 +909,10 @@
                                 </StackPanel>
                                 <Grid Margin="0,16,0,12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Margin="0,0,6,0" Padding="12" Background="#111722" CornerRadius="10">
+                                    <Border Grid.Column="0" Margin="0,0,6,0" Padding="12" Background="#F5F6F7" CornerRadius="10">
                                         <StackPanel><TextBlock Text="积分" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" /><TextBlock Margin="0,4,0,0" Text="{Binding User.Credits, StringFormat={}{0:N0}}" FontSize="16" FontWeight="SemiBold" /></StackPanel>
                                     </Border>
-                                    <Border Grid.Column="1" Margin="6,0,0,0" Padding="12" Background="#111722" CornerRadius="10">
+                                    <Border Grid.Column="1" Margin="6,0,0,0" Padding="12" Background="#F5F6F7" CornerRadius="10">
                                         <StackPanel><TextBlock Text="余额" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" /><TextBlock Margin="0,4,0,0" Text="{Binding User.BalanceText}" FontSize="16" FontWeight="SemiBold" /></StackPanel>
                                     </Border>
                                 </Grid>
@@ -852,25 +926,25 @@
 
         <Grid Grid.Column="1">
             <Grid Visibility="{Binding IsHomeVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid MinHeight="700" Margin="36,30">
-                        <StackPanel MaxWidth="1080" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,56,0,0">
-                            <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="30" FontWeight="SemiBold" TextAlignment="Center">
-                                <Run Text="开启你的 " /><Run Text="{Binding SelectedCreationMode.Name}" Foreground="{StaticResource AccentBrush}" /><Run Text="，打造跨境增长素材" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                    <Grid MinHeight="700" Margin="36,30" HorizontalAlignment="Stretch">
+                        <StackPanel MaxWidth="940" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,58,0,0">
+                            <TextBlock FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI" FontSize="26" FontWeight="SemiBold" TextAlignment="Center">
+                                <Run Text="开启你的 " /><Run Text="{Binding SelectedCreationMode.Name}" Foreground="{StaticResource AccentBrush}" /><Run Text="，即刻创作电商视觉素材！" />
                             </TextBlock>
-                            <TextBlock Margin="0,10,0,28" Text="输入想法或上传商品参考，调用 Shopick 技能完成图片与视频创作。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextAlignment="Center" />
+                            <TextBlock Margin="0,9,0,30" Text="上传商品参考，调用专业技能生成图片与视频。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextAlignment="Center" />
 
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ComposerTemplate}" />
 
                             <ItemsControl Margin="0,24,0,0" ItemsSource="{Binding Skills}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <UniformGrid Rows="1" Columns="6" />
+                                        <UniformGrid Rows="1" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Margin="0,0,8,0"
+                                        <Button Margin="4"
                                                 Padding="0"
                                                 Command="{Binding DataContext.SelectSkillCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding}"
@@ -880,9 +954,9 @@
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
                                                     <Border x:Name="Card"
-                                                            Height="52"
+                                                            Height="56"
                                                             Padding="12"
-                                                            Background="#11161F"
+                                                            Background="#FFFFFF"
                                                             BorderBrush="{StaticResource BorderBrush}"
                                                             BorderThickness="1"
                                                             CornerRadius="13">
@@ -897,12 +971,12 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Card" Property="Background" Value="#171E2A" />
-                                                            <Setter TargetName="Card" Property="BorderBrush" Value="#42608A" />
+                                                            <Setter TargetName="Card" Property="Background" Value="#F3F5F6" />
+                                                            <Setter TargetName="Card" Property="BorderBrush" Value="#D8DDE1" />
                                                         </Trigger>
                                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter TargetName="Card" Property="Background" Value="#15223A" />
-                                                            <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                            <Setter TargetName="Card" Property="Background" Value="#EAF8FA" />
+                                                            <Setter TargetName="Card" Property="BorderBrush" Value="#9DDDE7" />
                                                         </DataTrigger>
                                                         <Trigger Property="IsPressed" Value="True">
                                                             <Setter TargetName="Card" Property="Opacity" Value="0.78" />
@@ -920,16 +994,16 @@
             </Grid>
 
             <Grid Visibility="{Binding IsChatVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="260" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition Height="66" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="240" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 
-                <Border Grid.Column="0" Grid.RowSpan="3" Background="#0D1118" BorderBrush="#202838" BorderThickness="0,0,1,0">
+                <Border Grid.Column="0" Grid.RowSpan="3" Background="#FFFFFF" BorderBrush="#E9EBED" BorderThickness="0,0,1,0">
                     <Grid>
-                        <Grid.RowDefinitions><RowDefinition Height="66" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                        <Grid Grid.Row="0" Margin="18,0">
-                            <TextBlock Text="开启创作" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="20,0">
+                            <TextBlock Text="开启创作" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </Grid>
-                        <Button Grid.Row="1" Margin="14,6,14,12" Command="{Binding NewChatCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left">
+                        <Button Grid.Row="1" Margin="12,8,12,14" Padding="12,10" Command="{Binding NewChatCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE710;" FontSize="13" />
                                 <TextBlock Margin="8,0,0,0" Text="新对话" />
@@ -937,15 +1011,15 @@
                         </Button>
                         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock Margin="20,5,0,8" Text="最近" Foreground="#78869A" FontSize="10" />
+                                <TextBlock Margin="20,5,0,8" Text="最近" Foreground="#9AA3AC" FontSize="10" />
                                 <ItemsControl ItemsSource="{Binding Sessions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Button Command="{Binding DataContext.OpenSessionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource SidebarSessionButtonStyle}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                                    <Border Width="24" Height="24" Background="#202B3C" CornerRadius="7">
-                                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8BD;" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <Border Width="24" Height="24" Background="#F1F3F5" BorderBrush="#E2E5E8" BorderThickness="1" CornerRadius="7">
+                                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8BD;" Foreground="#68737D" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
                                                     <TextBlock Grid.Column="1" Margin="9,0,0,0" Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                 </Grid>
@@ -958,46 +1032,59 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="1" Grid.Row="0" Margin="32,0" BorderBrush="#1C2432" BorderThickness="0,0,0,1">
+                <Border Grid.Column="1" Grid.Row="0" Margin="32,0" BorderBrush="#E9EBED" BorderThickness="0,0,0,1">
                     <Grid>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="已完成" FontSize="14" FontWeight="SemiBold" />
                             <TextBlock Margin="0,3,0,0" Text="{Binding CurrentSessionTitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Border Padding="10,6" Background="#141C29" CornerRadius="9">
-                                <TextBlock Text="{Binding SelectedCreationMode.Name}" Foreground="#A9B5C7" FontSize="11" />
+                            <Border Padding="10,6" Background="#F1F3F5" CornerRadius="8">
+                                <TextBlock Text="{Binding SelectedCreationMode.Name}" Foreground="#65717B" FontSize="11" />
                             </Border>
-                            <Border Margin="8,0,0,0" Padding="10,6" Background="#15223A" CornerRadius="9">
-                                <TextBlock Text="{Binding SelectedSkill.Name}" Foreground="#9EC6FF" FontSize="11" />
+                            <Border Margin="8,0,0,0" Padding="10,6" Background="#EAF8FA" CornerRadius="8">
+                                <TextBlock Text="{Binding SelectedSkill.Name}" Foreground="#008DAA" FontSize="11" />
                             </Border>
+                            <Button Margin="12,0,0,0" Command="{Binding ShowAssetsCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="资产库" FontSize="11" Padding="11,6" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <ScrollViewer x:Name="MessagesScrollViewer" Grid.Column="1" Grid.Row="1" Padding="32,22,32,12" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl MaxWidth="980" HorizontalAlignment="Center" ItemsSource="{Binding CurrentMessages}" ItemTemplate="{StaticResource MessageTemplate}" />
+                <ScrollViewer x:Name="MessagesScrollViewer" Grid.Column="1" Grid.Row="1" Padding="32,24,32,16" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                    <ItemsControl MaxWidth="920" HorizontalAlignment="Center" ItemsSource="{Binding CurrentMessages}" ItemTemplate="{StaticResource MessageTemplate}" />
                 </ScrollViewer>
 
-                <Border Grid.Column="1" Grid.Row="2" Padding="32,14,32,20" Background="#F20A0D12">
-                    <ContentControl MaxWidth="1080" HorizontalAlignment="Stretch" Content="{Binding}" ContentTemplate="{StaticResource ComposerTemplate}" />
+                <Border Grid.Column="1" Grid.Row="2" Padding="32,12,32,20" Background="#F8F9FA">
+                    <ContentControl MaxWidth="900" HorizontalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource ComposerTemplate}" />
                 </Border>
             </Grid>
 
             <Grid Visibility="{Binding IsAssetsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="56,42">
-                        <TextBlock Text="生成历史" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="27" FontWeight="SemiBold" />
-                        <StackPanel Margin="0,20,0,28" Orientation="Horizontal">
-                            <Border Padding="16,9" Background="#19243A" BorderBrush="#345F9F" BorderThickness="1" CornerRadius="10">
-                                <TextBlock Text="图片" Foreground="#DCEAFF" FontSize="12" FontWeight="SemiBold" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                    <StackPanel Margin="40,20">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Padding="16,9" Background="#ECEEEF" CornerRadius="8">
+                                    <TextBlock Text="生成历史" FontSize="13" FontWeight="SemiBold" />
+                                </Border>
+                                <TextBlock Margin="24,0,0,0" Text="主体" Foreground="#58636D" FontSize="13" VerticalAlignment="Center" />
+                                <TextBlock Margin="24,0,0,0" Text="画布" Foreground="#58636D" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border Width="38" Height="36" HorizontalAlignment="Right" Background="#FFFFFF" BorderBrush="#E6E8EB" BorderThickness="1" CornerRadius="9">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <Border Margin="8,0,0,0" Padding="16,9" Background="Transparent" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10">
-                                <TextBlock Text="视频" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </Border>
+                        </Grid>
+
+                        <StackPanel Margin="16,12,0,0" Orientation="Horizontal">
+                            <TextBlock Text="图片" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock Margin="30,0,0,0" Text="视频" Foreground="#65717B" FontSize="12" />
+                            <TextBlock Margin="30,0,0,0" Text="筛选⌄" Foreground="#65717B" FontSize="12" />
+                            <TextBlock Margin="30,0,0,0" Text="时间⌄" Foreground="#65717B" FontSize="12" />
+                            <TextBlock Margin="30,0,0,0" Text="排序⌄" Foreground="#65717B" FontSize="12" />
+                            <TextBlock Margin="30,0,0,0" Text="批量操作" Foreground="#65717B" FontSize="12" />
                         </StackPanel>
 
-                        <Border Padding="28" Background="#11161F" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="15">
+                        <Border Margin="0,28,0,0" Padding="28" Background="#FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -1009,13 +1096,26 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xEB9F;" Foreground="#70819A" FontSize="28" HorizontalAlignment="Center" />
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xEB9F;" Foreground="#9AA3AC" FontSize="28" HorizontalAlignment="Center" />
                                 <TextBlock Margin="0,11,0,0" Text="还没有生成资产" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Margin="0,5,0,0" Text="生成结果会自动收录在这里。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
 
-                        <ItemsControl ItemsSource="{Binding GeneratedAssets}">
+                        <TextBlock Margin="0,28,0,14" Text="今天" FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI" FontSize="24" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasGeneratedAssets}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <ItemsControl ItemsSource="{Binding GeneratedAssets}" HorizontalAlignment="Stretch">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -1023,15 +1123,15 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Width="220"
-                                            Height="220"
-                                            Margin="0,0,12,12"
+                                    <Button Width="156"
+                                            Height="156"
+                                            Margin="0,0,3,3"
                                             Padding="0"
                                             Command="{Binding DataContext.PreviewImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding}"
-                                            Background="#0C1119"
-                                            BorderBrush="{StaticResource BorderBrush}"
-                                            BorderThickness="1"
+                                            Background="#FFFFFF"
+                                            BorderBrush="Transparent"
+                                            BorderThickness="0"
                                             Cursor="Hand"
                                             ToolTip="查看生成结果">
                                         <Button.Template>
@@ -1040,13 +1140,14 @@
                                                         Background="{TemplateBinding Background}"
                                                         BorderBrush="{TemplateBinding BorderBrush}"
                                                         BorderThickness="{TemplateBinding BorderThickness}"
-                                                        CornerRadius="13"
+                                                        CornerRadius="3"
                                                         ClipToBounds="True">
                                                     <Image Source="{Binding Path}" Stretch="UniformToFill" />
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="AssetCard" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                        <Setter TargetName="AssetCard" Property="BorderBrush" Value="#9DDDE7" />
+                                                        <Setter TargetName="AssetCard" Property="BorderThickness" Value="2" />
                                                         <Setter TargetName="AssetCard" Property="Opacity" Value="0.92" />
                                                     </Trigger>
                                                     <Trigger Property="IsPressed" Value="True">
@@ -1064,25 +1165,25 @@
             </Grid>
 
             <Grid Visibility="{Binding IsSettingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
                     <StackPanel Width="720" Margin="54,48" HorizontalAlignment="Center">
                         <TextBlock Text="设置" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" />
                         <TextBlock Margin="0,8,0,26" Text="配置生成服务和本机行为。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" />
 
-                        <Border Padding="20" Background="#11161F" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
+                        <Border Padding="20" Background="#FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
                             <StackPanel>
                                 <TextBlock Text="套图 Skill 服务" FontSize="15" FontWeight="SemiBold" />
                                 <TextBlock Margin="0,5,0,14" Text="桌面端通过安全后端调用 Skill，密钥不会写入安装包。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                <TextBlock Text="服务地址" Foreground="#CED8E7" FontSize="12" />
+                                <TextBlock Text="服务地址" Foreground="#58636D" FontSize="12" />
                                 <TextBox Margin="0,7,0,0"
                                          Text="{Binding Settings.ApiBaseUrl, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="例如 https://api.example.com"
                                          MinHeight="40" />
-                                <TextBlock Margin="0,9,0,0" Text="{Binding ServiceStatus}" Foreground="#86B7FF" FontSize="11" TextWrapping="Wrap" />
+                                <TextBlock Margin="0,9,0,0" Text="{Binding ServiceStatus}" Foreground="{StaticResource AccentBrush}" FontSize="11" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 
-                        <Border Margin="0,14,0,0" Padding="20" Background="#11161F" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
+                        <Border Margin="0,14,0,0" Padding="20" Background="#FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
                             <StackPanel>
                                 <TextBlock Text="本机选项" FontSize="15" FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,0" Text="生成结果会保存在本机应用数据目录中，并自动收录到资产页。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
@@ -1093,7 +1194,7 @@
                         <StackPanel Margin="0,18,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBlock Margin="0,0,14,0"
                                        Text="{Binding SettingsNotice}"
-                                       Foreground="#86B7FF"
+                                       Foreground="{StaticResource AccentBrush}"
                                        FontSize="12"
                                        VerticalAlignment="Center"
                                        Visibility="{Binding HasSettingsNotice, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -1106,7 +1207,7 @@
 
         <Border Grid.ColumnSpan="2"
                 Panel.ZIndex="20000"
-                Background="#FF090C11"
+                Background="#FFF8F9FA"
                 Visibility="{Binding IsPreviewOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -1139,8 +1240,8 @@
                             <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE76B;" FontSize="18" />
                         </Button>
                         <Border Margin="52,8"
-                                Background="#0E131B"
-                                BorderBrush="#252E3D"
+                                Background="#F1F3F5"
+                                BorderBrush="#E1E4E7"
                                 BorderThickness="1"
                                 CornerRadius="12">
                             <Image Margin="18" Source="{Binding PreviewImage.Path}" Stretch="Uniform" />
@@ -1161,8 +1262,8 @@
                                    FontSize="11"
                                    HorizontalAlignment="Center" />
                         <Border Padding="14"
-                                Background="#FF131823"
-                                BorderBrush="#33425A"
+                                Background="#FFFFFFFF"
+                                BorderBrush="#E1E4E7"
                                 BorderThickness="1"
                                 CornerRadius="14"
                                 Visibility="{Binding IsPreviewEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -1184,7 +1285,7 @@
                                         Margin="12,0,0,0"
                                         VerticalAlignment="Bottom"
                                         Command="{Binding SubmitPreviewEditCommand}"
-                                        Background="{StaticResource AccentBrush}"
+                                        Background="#0F1419"
                                         Foreground="White"
                                         BorderThickness="0"
                                         Cursor="Hand"
@@ -1196,7 +1297,7 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                                                    <Setter TargetName="Root" Property="Background" Value="#273039" />
                                                 </Trigger>
                                                 <Trigger Property="IsEnabled" Value="False">
                                                     <Setter TargetName="Root" Property="Opacity" Value="0.35" />
@@ -1211,7 +1312,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Border Grid.Column="1" Background="#0F141C" BorderBrush="#242D3B" BorderThickness="1,0,0,0">
+                <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E1E4E7" BorderThickness="1,0,0,0">
                     <Grid Margin="24">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1239,22 +1340,22 @@
                                        MaxWidth="190" />
                         </Grid>
 
-                        <Border Grid.Row="1" Margin="0,20,0,0" BorderBrush="#252E3D" BorderThickness="0,1,0,0">
+                        <Border Grid.Row="1" Margin="0,20,0,0" BorderBrush="#E6E8EB" BorderThickness="0,1,0,0">
                             <StackPanel Margin="0,20,0,0">
-                                <TextBlock Text="图片提示词" Foreground="#8491A4" FontSize="11" />
+                                <TextBlock Text="图片提示词" Foreground="#8A949E" FontSize="11" />
                                 <TextBlock Margin="0,8,0,0"
                                            Text="{Binding PreviewPrompt}"
                                            Foreground="{StaticResource TextBrush}"
                                            FontSize="13"
                                            LineHeight="21"
                                            TextWrapping="Wrap" />
-                                <TextBlock Margin="0,20,0,0" Text="生成信息" Foreground="#8491A4" FontSize="11" />
+                                <TextBlock Margin="0,20,0,0" Text="生成信息" Foreground="#8A949E" FontSize="11" />
                                 <WrapPanel Margin="0,9,0,0">
-                                    <Border Margin="0,0,6,6" Padding="9,6" Background="#171E29" CornerRadius="8">
+                                    <Border Margin="0,0,6,6" Padding="9,6" Background="#F1F3F5" CornerRadius="8">
                                         <TextBlock Text="{Binding PreviewModeName}" FontSize="10" />
                                     </Border>
-                                    <Border Margin="0,0,6,6" Padding="9,6" Background="#15223A" CornerRadius="8">
-                                        <TextBlock Text="{Binding PreviewSkillName}" Foreground="#9EC6FF" FontSize="10" />
+                                    <Border Margin="0,0,6,6" Padding="9,6" Background="#EAF8FA" CornerRadius="8">
+                                        <TextBlock Text="{Binding PreviewSkillName}" Foreground="#008DAA" FontSize="10" />
                                     </Border>
                                 </WrapPanel>
                                 <TextBlock Margin="0,7,0,0"
