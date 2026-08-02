@@ -151,14 +151,26 @@ public sealed class ChatMessage : ObservableObject
     public bool IsGenerating
     {
         get => _isGenerating;
-        set => SetProperty(ref _isGenerating, value);
+        set
+        {
+            if (SetProperty(ref _isGenerating, value))
+            {
+                OnPropertyChanged(nameof(StatusText));
+            }
+        }
     }
 
     [JsonIgnore]
     public bool IsUser => Role == "user";
 
     [JsonIgnore]
+    public bool IsAssistant => !IsUser;
+
+    [JsonIgnore]
     public bool HasContextSummary => !string.IsNullOrWhiteSpace(ContextSummary);
+
+    [JsonIgnore]
+    public string StatusText => IsGenerating ? "生成中" : "已完成";
 }
 
 public sealed class ConversationSession : ObservableObject
@@ -220,13 +232,23 @@ public sealed class ConversationSession : ObservableObject
 
 public sealed class AppSettings : ObservableObject
 {
-    private string _apiBaseUrl = string.Empty;
+    public const string LocalApiBaseUrl = "http://127.0.0.1:5080";
+
+    private string _apiBaseUrl = LocalApiBaseUrl;
+    private string _openAiApiKey = string.Empty;
     private bool _launchAtStartup;
 
     public string ApiBaseUrl
     {
         get => _apiBaseUrl;
         set => SetProperty(ref _apiBaseUrl, value);
+    }
+
+    [JsonIgnore]
+    public string OpenAiApiKey
+    {
+        get => _openAiApiKey;
+        set => SetProperty(ref _openAiApiKey, value);
     }
 
     public bool LaunchAtStartup

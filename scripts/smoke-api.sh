@@ -54,11 +54,11 @@ payload = json.loads(sys.argv[1])
 assert payload["status"] == "ok", payload
 assert payload["skillReady"] is True, payload
 assert set(payload["installedSkills"]) == {
-    "suite", "selling-points", "aplus", "amazon-scene",
+    "suite", "selling-points", "aplus", "listing", "amazon-scene",
     "china-main-image", "china-seeding", "white-background"
 }, payload
 assert payload["fakeGeneration"] is True, payload
-assert payload["agentArchitecture"] == "plan-execute", payload
+assert payload["agentArchitecture"] == "route-execute", payload
 PY
 
 STATUS="$(curl --silent --output /dev/null --write-out "%{http_code}" \
@@ -193,12 +193,42 @@ assert "高级 A+（1460 × 600）" in payload["message"], payload
 assert "手机 A+" in payload["message"], payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["skill", "image"], payload
 assert payload["plan"]["selected_skill"] == "suite", payload
-assert "skill → image" in payload["planSummary"], payload
+assert "路由：suite → image" == payload["planSummary"], payload
 assert "suite Skill" in payload["plan"]["intent"], payload
 assert "已提供商品参考图" in payload["plan"]["asset_understanding"], payload
 print(payload["images"][0])
 PY
 )"
+
+LISTING_RESPONSE="$(curl --fail --silent \
+  -H "Authorization: Bearer smoke-token" \
+  -F "skillId=listing" \
+  -F "conversationId=smoke-listing-session" \
+  -F "creationMode=agent" \
+  -F "generationCount=2" \
+  -F "prompt=生成 Amazon Listing 文案和商品套图，商品是不锈钢保温杯，20 oz" \
+  -F "salesRegion=美国（United States）" \
+  -F "language=英语（English）" \
+  -F "platform=Amazon" \
+  -F "images=@$INPUT;type=image/png" \
+  "http://127.0.0.1:$PORT/v1/agent")"
+python3 - "$LISTING_RESPONSE" <<'PY'
+import json
+import sys
+
+payload = json.loads(sys.argv[1])
+listing = payload["listing"]
+keywords = listing["keywords"]
+assert len(payload["images"]) == 2, payload
+assert payload["videos"] == [], payload
+assert len(listing["title"]) <= 75, payload
+assert len(listing["bulletPoints"]) == 5, payload
+assert [len(keywords[key]) for key in ["core", "highWeight", "title", "bullet", "description", "backend"]] == [2, 3, 3, 6, 3, 3], payload
+assert len({word.lower() for values in keywords.values() for word in values}) == 20, payload
+assert payload["plan"]["selected_skill"] == "listing", payload
+assert payload["planSummary"] == "路由：listing → copy + suite → image", payload
+assert "Listing 文案与 2 张商品套图已生成" in payload["message"], payload
+PY
 
 AMAZON_SCENE_RESPONSE="$(curl --fail --silent \
   -H "Authorization: Bearer smoke-token" \
@@ -387,6 +417,7 @@ VIDEO_RESPONSE="$(curl --fail --silent \
   -F "salesRegion=美国（United States）" \
   -F "language=英语（English）" \
   -F "platform=TikTok Shop" \
+  -F "images=@$INPUT;type=image/png" \
   "http://127.0.0.1:$PORT/v1/agent")"
 
 VIDEO_URL="$(python3 - "$VIDEO_RESPONSE" <<'PY'
@@ -399,6 +430,7 @@ assert len(payload["videos"]) == 1, payload
 assert [step["tool"] for step in payload["plan"]["steps"]] == ["video"], payload
 assert "video" in payload["planSummary"], payload
 assert "商品短视频" in payload["plan"]["intent"], payload
+assert "已提供商品参考图" in payload["plan"]["asset_understanding"], payload
 print(payload["videos"][0])
 PY
 )"

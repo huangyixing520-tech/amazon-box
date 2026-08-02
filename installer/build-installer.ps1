@@ -1,8 +1,10 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path $PSScriptRoot -Parent
-$project = Join-Path $root "src\Shopick\Shopick.csproj"
+$project = Join-Path $root "src\Shopick.Desktop\Shopick.Desktop.csproj"
+$apiProject = Join-Path $root "src\Shopick.Api\Shopick.Api.csproj"
 $publishDir = Join-Path $root "artifacts\publish"
+$apiPublishDir = Join-Path $root "artifacts\publish-api"
 $installerScript = Join-Path $PSScriptRoot "Shopick.iss"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
@@ -23,8 +25,25 @@ dotnet publish $project `
     -p:DebugType=None
 
 if ($LASTEXITCODE -ne 0) {
-    throw "WPF 发布失败。"
+    throw "跨平台桌面端发布失败。"
 }
+
+Remove-Item $apiPublishDir -Recurse -Force -ErrorAction SilentlyContinue
+dotnet publish $apiProject `
+    --configuration Release `
+    --runtime win-x64 `
+    --self-contained true `
+    --output $apiPublishDir `
+    -p:PublishSingleFile=true `
+    -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:PublishTrimmed=false `
+    -p:DebugType=None
+
+if ($LASTEXITCODE -ne 0) {
+    throw "本地 API 发布失败。"
+}
+
+Copy-Item (Join-Path $apiPublishDir "*") $publishDir -Recurse -Force
 
 $isccCandidates = @(
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",

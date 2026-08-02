@@ -146,10 +146,30 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                 "category_path": "Home & Kitchen > Test Products"
               }
               """,
-            "agent_plan" => FakeAgentPlan(userInput),
+            "agent_route" => FakeAgentRoute(userInput),
             "agent_memory" => """
               {
                 "summary": "用户正在使用 Shopick 生成跨境电商视觉素材，继续沿用最近一次确认的市场、语言和平台设置。"
+              }
+              """,
+            "listing_copy" => """
+              {
+                "title": "Insulated Travel Mug with Lid, Stainless Steel, 20 oz",
+                "bulletPoints": [
+                  "**Keeps Drinks Ready** Double-wall insulation helps maintain temperature during commutes. The 20 oz body fits everyday routines.",
+                  "**Built for Daily Use** Stainless steel construction offers a durable feel. A fitted lid helps reduce everyday splashes.",
+                  "**Made for Busy Days** The streamlined shape suits work, travel, and home use. Its portable profile fits common routines.",
+                  "**Simple to Handle** A wide opening supports easy filling and cleaning. The lid attaches without complicated steps.",
+                  "**Useful 20 oz Size** The practical capacity balances portability and refreshment. Includes one travel mug and fitted lid."
+                ],
+                "keywords": {
+                  "core": ["travel mug", "insulated mug"],
+                  "highWeight": ["stainless steel mug", "coffee travel cup", "mug with lid"],
+                  "title": ["20 oz tumbler", "double wall cup", "portable coffee mug"],
+                  "bullet": ["commuter mug", "hot drink cup", "cold drink tumbler", "reusable coffee cup", "work desk mug", "wide mouth mug"],
+                  "description": ["everyday travel drinkware", "home and office mug", "durable beverage cup"],
+                  "backend": ["lidded coffee tumbler", "vacuum style cup", "on the go mug"]
+                }
               }
               """,
             _ => FakePromptSet(userInput)
@@ -158,7 +178,7 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                ?? throw new GenerationException("无法生成本地测试结构化响应。");
     }
 
-    private static string FakeAgentPlan(string userInput)
+    private static string FakeAgentRoute(string userInput)
     {
         var assetUnderstanding = userInput.Contains("商品参考图数量：0", StringComparison.Ordinal)
             ? "未提供素材；只能依据用户文字创作，真实商品细节无法验证。"
@@ -174,15 +194,8 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                   "intent": "用户请求编程或生活信息，超出电商视觉设计范围。",
                   "asset_understanding": "__ASSET_UNDERSTANDING__",
                   "selected_skill": "",
-                  "goal": "拒绝范围外请求",
-                  "steps": [
-                    {
-                      "order": 1,
-                      "tool": "respond",
-                      "instruction": "我只处理电商视觉设计相关需求。你可以告诉我商品、目标市场、发布平台，以及需要生成的图片或视频。",
-                      "expected_output": "范围说明"
-                    }
-                  ]
+                  "action": "respond",
+                  "instruction": "我只处理电商视觉设计相关需求。你可以告诉我商品、目标市场、发布平台，以及需要生成的图片或视频。"
                 }
                 """);
         }
@@ -195,15 +208,8 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                   "intent": "用户需要生成一条电商商品短视频。",
                   "asset_understanding": "__ASSET_UNDERSTANDING__",
                   "selected_skill": "",
-                  "goal": "生成电商商品视频",
-                  "steps": [
-                    {
-                      "order": 1,
-                      "tool": "video",
-                      "instruction": "按目标市场、语言、平台和用户要求生成一条商品短视频。",
-                      "expected_output": "1 条 MP4 视频"
-                    }
-                  ]
+                  "action": "video",
+                  "instruction": "按目标市场、语言、平台和用户要求生成一条商品短视频。"
                 }
                 """);
         }
@@ -215,15 +221,8 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                   "intent": "用户需要直接生成电商图片，不调用结构化 Skill。",
                   "asset_understanding": "__ASSET_UNDERSTANDING__",
                   "selected_skill": "",
-                  "goal": "直接生成电商图片",
-                  "steps": [
-                    {
-                      "order": 1,
-                      "tool": "image",
-                      "instruction": "按目标市场、语言、平台和用户要求直接生成电商图片。",
-                      "expected_output": "PNG 图片"
-                    }
-                  ]
+                  "action": "image",
+                  "instruction": "按目标市场、语言、平台和用户要求直接生成电商图片。"
                 }
                 """);
         }
@@ -236,15 +235,8 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
                   "intent": "用户需要电商视觉设计建议，不需要生成媒体。",
                   "asset_understanding": "__ASSET_UNDERSTANDING__",
                   "selected_skill": "",
-                  "goal": "回答电商视觉问题",
-                  "steps": [
-                    {
-                      "order": 1,
-                      "tool": "respond",
-                      "instruction": "可以。请告诉我商品类型、目标市场和发布平台，我会直接给你构图、场景与本地化建议。",
-                      "expected_output": "一段电商视觉建议"
-                    }
-                  ]
+                  "action": "respond",
+                  "instruction": "可以。请告诉我商品类型、目标市场和发布平台，我会直接给你构图、场景与本地化建议。"
                 }
                 """);
         }
@@ -254,21 +246,8 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
               "intent": "用户需要调用 {{selectedSkill}} Skill 生成电商图片。",
               "asset_understanding": "__ASSET_UNDERSTANDING__",
               "selected_skill": "{{selectedSkill}}",
-              "goal": "使用 {{selectedSkill}} 完成本次电商素材创作",
-              "steps": [
-                {
-                  "order": 1,
-                  "tool": "skill",
-                  "instruction": "读取 {{selectedSkill}} Skill 并生成受约束的视觉提示词。",
-                  "expected_output": "生图提示词"
-                },
-                {
-                  "order": 2,
-                  "tool": "image",
-                  "instruction": "根据 Skill 提示词生成图片。",
-                  "expected_output": "PNG 图片"
-                }
-              ]
+              "action": "skill",
+              "instruction": "把用户需求和输入素材直接交给 {{selectedSkill}} Skill。"
             }
             """);
     }
@@ -282,6 +261,7 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
             : userInput[(requestStart + requestMarker.Length)..].Split('\n', 2)[0].Trim();
         var inferred = request switch
         {
+            var value when ContainsAny(value, "Listing 生成", "Listing 文案", "亚马逊标题和五点", "标题五点关键词") => "listing",
             var value when ContainsAny(value, "卖点图", "商品信息图", "selling point") => "selling-points",
             var value when value.Contains("A+", StringComparison.OrdinalIgnoreCase) => "aplus",
             var value when ContainsAny(value, "亚马逊场景图", "商品场景图", "生活方式图", "场景类商品图") => "amazon-scene",
@@ -301,7 +281,7 @@ public sealed class OpenAiResponsesClient(HttpClient httpClient)
         var selected = skillStart < 0
             ? string.Empty
             : userInput[(skillStart + skillMarker.Length)..].Split('\n', 2)[0].Trim();
-        return selected is "suite" or "selling-points" or "aplus" or "amazon-scene" or
+        return selected is "suite" or "selling-points" or "aplus" or "listing" or "amazon-scene" or
             "china-main-image" or "china-seeding" or "white-background"
             ? selected
             : string.Empty;

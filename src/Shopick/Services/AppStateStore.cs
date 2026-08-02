@@ -35,8 +35,16 @@ public sealed class AppStateStore
         try
         {
             await using var stream = File.OpenRead(StatePath);
-            return await JsonSerializer.DeserializeAsync<PersistedState>(stream, JsonOptions)
-                   ?? new PersistedState();
+            var state = await JsonSerializer.DeserializeAsync<PersistedState>(stream, JsonOptions)
+                        ?? new PersistedState();
+            foreach (var message in state.Sessions.SelectMany(session => session.Messages))
+            {
+                if (message.Text.Contains("Incorrect API key", StringComparison.OrdinalIgnoreCase))
+                {
+                    message.Text = "生成失败：API Key 无效，请前往设置重新配置。";
+                }
+            }
+            return state;
         }
         catch (JsonException)
         {

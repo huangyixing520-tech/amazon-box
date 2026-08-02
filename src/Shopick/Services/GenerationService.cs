@@ -1,6 +1,11 @@
 using System.Net.Http.Headers;
 using System.Net.Http;
 using System.Text.Json;
+#if WINDOWS
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+#endif
 
 namespace Shopick.Services;
 
@@ -41,16 +46,25 @@ public sealed class GenerationService(AppStateStore store)
         form.Add(new StringContent(generateMobileAPlus.ToString()), "generateMobileAPlus");
         form.Add(new StringContent(generationCount.ToString()), "generationCount");
 
-        var openedFiles = new List<FileStream>();
+        var openedFiles = new List<Stream>();
         try
         {
-            foreach (var input in inputs.Where(input => File.Exists(input.Path)))
+            var existingInputs = inputs.Where(input => File.Exists(input.Path)).ToList();
+            for (var index = 0; index < existingInputs.Count; index++)
             {
-                var stream = File.OpenRead(input.Path);
+                var input = existingInputs[index];
+                var isVideoReference = creationMode == "video" && index == 0;
+                Stream stream = isVideoReference
+                    ? CreateVideoReference(input.Path)
+                    : File.OpenRead(input.Path);
                 openedFiles.Add(stream);
                 var content = new StreamContent(stream);
-                content.Headers.ContentType = new MediaTypeHeaderValue(GetMediaType(input.Path));
-                form.Add(content, "images", Path.GetFileName(input.Path));
+                content.Headers.ContentType = new MediaTypeHeaderValue(
+                    isVideoReference ? "image/png" : GetMediaType(input.Path));
+                form.Add(
+                    content,
+                    "images",
+                    isVideoReference ? "video-reference.png" : Path.GetFileName(input.Path));
             }
 
             var endpoint = new Uri(new Uri(settings.ApiBaseUrl.TrimEnd('/') + "/"), "v1/agent");
@@ -65,7 +79,7 @@ public sealed class GenerationService(AppStateStore store)
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                throw new InvalidOperationException($"生成服务返回 {(int)response.StatusCode}: {body}");
+                throw new InvalidOperationException(CreateServiceError((int)response.StatusCode, body));
             }
 
             var result = JsonSerializer.Deserialize<SkillResponse>(body, JsonOptions)
@@ -209,6 +223,67 @@ public sealed class GenerationService(AppStateStore store)
         ".webp" => "image/webp",
         _ => "image/png"
     };
+
+    private static MemoryStream CreateVideoReference(string path)
+    {
+#if WINDOWS
+        const int targetWidth = 720;
+        const int targetHeight = 1280;
+
+        var source = new BitmapImage();
+        source.BeginInit();
+        source.CacheOption = BitmapCacheOption.OnLoad;
+        source.UriSource = new Uri(path, UriKind.Absolute);
+        source.EndInit();
+        source.Freeze();
+
+        var scale = Math.Min(
+            (double)targetWidth / source.PixelWidth,
+            (double)targetHeight / source.PixelHeight);
+        var width = source.PixelWidth * scale;
+        var height = source.PixelHeight * scale;
+        var bounds = new Rect(
+            (targetWidth - width) / 2,
+            (targetHeight - height) / 2,
+            width,
+            height);
+
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawRectangle(new SolidColorBrush(Color.FromRgb(247, 249, 251)), null,
+                new Rect(0, 0, targetWidth, targetHeight));
+            drawing.DrawImage(source, bounds);
+        }
+
+        var bitmap = new RenderTargetBitmap(
+            targetWidth,
+            targetHeight,
+            96,
+            96,
+            PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+
+        var output = new MemoryStream();
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        encoder.Save(output);
+        output.Position = 0;
+        return output;
+#else
+        return new MemoryStream(File.ReadAllBytes(path), writable: false);
+#endif
+    }
+
+    private static string CreateServiceError(int statusCode, string body)
+    {
+        if (body.Contains("Incorrect API key", StringComparison.OrdinalIgnoreCase) || statusCode == 401)
+        {
+            return "API Key 无效，请前往设置重新配置。";
+        }
+
+        return $"生成服务暂时不可用（{statusCode}），请稍后重试。";
+    }
 
     private sealed class SkillResponse
     {

@@ -51,7 +51,7 @@ app.MapGet("/health", (SkillLoader loader) => Results.Ok(new
     skillReady = loader.IsReady,
     installedSkills = loader.InstalledSkillIds,
     fakeGeneration = OpenAiImageClient.IsFakeMode,
-    agentArchitecture = "plan-execute"
+    agentArchitecture = "route-execute"
 }));
 
 app.MapGet("/generated/{fileName}", (string fileName, GenerationStore store) =>
@@ -92,7 +92,7 @@ static async Task<IResult> HandleGeneration(
         var salesRegion = FormValue(form["salesRegion"].ToString(), "United States");
         var language = FormValue(form["language"].ToString(), "English");
         var platform = FormValue(form["platform"].ToString(), "Amazon");
-        var supportsAPlus = skillId is "suite" or "aplus";
+        var supportsAPlus = skillId is "suite" or "aplus" or "listing";
         var aPlusType = supportsAPlus
             ? FormValue(form["aPlusType"].ToString(), "高级 A+（1460 × 600）")
             : string.Empty;
@@ -109,6 +109,7 @@ static async Task<IResult> HandleGeneration(
         var skillIds = new HashSet<string>
         {
             "suite",
+            "listing",
             "selling-points",
             "aplus",
             "amazon-scene",
@@ -234,6 +235,7 @@ static async Task<IResult> HandleGeneration(
             generated.Message,
             generated.PlanSummary,
             generated.Plan,
+            listing = generated.Listing,
             images = imageUrls,
             videos = videoUrls
         });

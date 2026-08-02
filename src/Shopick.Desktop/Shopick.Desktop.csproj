@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Shopick</AssemblyName>
+    <RootNamespace>Shopick</RootNamespace>
+    <Version>0.2.0</Version>
+    <Product>Shopick AI 工作室</Product>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shopick/Models.cs" Link="Shared/Models.cs" />
+    <Compile Include="../Shopick/MainViewModel.cs" Link="Shared/MainViewModel.cs" />
+    <Compile Include="../Shopick/PlatformServices.cs" Link="Shared/PlatformServices.cs" />
+    <Compile Include="../Shopick/Services/AppStateStore.cs" Link="Shared/Services/AppStateStore.cs" />
+    <Compile Include="../Shopick/Services/GenerationService.cs" Link="Shared/Services/GenerationService.cs" />
+  </ItemGroup>
+</Project>

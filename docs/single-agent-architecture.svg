@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-  <title id="title">Shopick Single Agent 架构</title>
-  <desc id="desc">用户请求经过会话记忆、上下文压缩、LLM 一次性规划，然后在 Skill 加图片、裸图片、裸视频或直接回复之间路由，最后输出并写回记忆。</desc>
+  <title id="title">Shopick Router Agent 架构</title>
+  <desc id="desc">用户请求经过会话记忆、上下文压缩和 LLM 一次性路由，然后直接执行 Skill、裸图片、裸视频或回复，最后输出并写回记忆。</desc>
   <defs>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#183153" flood-opacity=".10"/>
@@ -18,10 +18,10 @@
   </defs>
 
   <rect width="1600" height="900" fill="#F6F8FC"/>
-  <text class="text" x="90" y="90" font-size="40" font-weight="750">Shopick Single Agent</text>
-  <text class="text small" x="92" y="126" font-size="17">一次规划 · 顺序执行 · 有记忆 · 无 ReAct / 无多 Agent</text>
+  <text class="text" x="90" y="90" font-size="40" font-weight="750">Shopick Router Agent</text>
+  <text class="text small" x="92" y="126" font-size="17">一次路由 · 直接执行 · 有记忆 · 无 ReAct / 无多 Agent</text>
   <rect x="1265" y="72" width="245" height="48" rx="24" fill="#E9F0FF"/>
-  <text class="text" x="1388" y="102" font-size="16" font-weight="700" text-anchor="middle" fill="#315FC7">PLAN → EXECUTE</text>
+  <text class="text" x="1388" y="102" font-size="16" font-weight="700" text-anchor="middle" fill="#315FC7">ROUTE → EXECUTE</text>
 
   <g filter="url(#shadow)">
     <rect x="70" y="220" width="220" height="300" rx="26" fill="#E6F7EC" stroke="#91D4A8" stroke-width="2"/>
@@ -52,16 +52,16 @@
 
   <g filter="url(#shadow)">
     <rect x="700" y="180" width="260" height="380" rx="26" fill="#EAF1FF" stroke="#7DA4F1" stroke-width="2"/>
-    <text class="text step" x="734" y="235" fill="#3B6FE8">03 · PLAN</text>
-    <text class="text label" x="734" y="278">LLM Planner</text>
+    <text class="text step" x="734" y="235" fill="#3B6FE8">03 · ROUTE</text>
+    <text class="text label" x="734" y="278">LLM Router</text>
     <circle cx="830" cy="360" r="61" fill="#3B6FE8"/>
     <path d="M800 352h60M800 374h42" stroke="white" stroke-width="6" stroke-linecap="round"/>
     <circle cx="800" cy="330" r="6" fill="white"/>
     <circle cx="818" cy="330" r="6" fill="white"/>
     <circle cx="836" cy="330" r="6" fill="white"/>
-    <text class="text" x="830" y="466" font-size="17" font-weight="700" text-anchor="middle">一次性生成完整 Plan</text>
+    <text class="text" x="830" y="466" font-size="17" font-weight="700" text-anchor="middle">一次性选择执行能力</text>
     <text class="text small" x="830" y="494" text-anchor="middle">严格 JSON Schema</text>
-    <text class="text small" x="830" y="518" text-anchor="middle">执行中不重新规划</text>
+    <text class="text small" x="830" y="518" text-anchor="middle">不生成步骤计划</text>
   </g>
 
   <path class="arrow" d="M960 370 H1035"/>
@@ -69,7 +69,7 @@
   <g filter="url(#shadow)">
     <rect x="1040" y="180" width="300" height="380" rx="26" fill="#F1EAFE" stroke="#A98AE4" stroke-width="2"/>
     <text class="text step" x="1074" y="235" fill="#7650BC">04 · EXECUTE</text>
-    <text class="text label" x="1074" y="278">顺序调用工具</text>
+    <text class="text label" x="1074" y="278">直接调用能力</text>
     <rect x="1074" y="320" width="232" height="82" rx="16" fill="white" stroke="#C4AFE9"/>
     <text class="text" x="1190" y="350" font-size="16" font-weight="700" text-anchor="middle">媒体生成</text>
     <text class="text" x="1190" y="379" font-size="14" text-anchor="middle" fill="#7650BC">Skill→Image / Image / Video</text>
@@ -95,6 +95,6 @@
   <text class="text" x="990" y="666" font-size="16" font-weight="650" text-anchor="middle">执行完成后写回会话记忆</text>
 
   <rect x="370" y="745" width="970" height="74" rx="20" fill="#17243A"/>
-  <text x="855" y="779" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">核心原则：LLM 负责 Plan，代码负责按白名单执行；工具结果不触发下一轮思考</text>
+  <text x="855" y="779" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">核心原则：LLM 只负责路由，代码直接执行；工具结果不触发下一轮思考</text>
   <text x="855" y="805" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" fill="#B8C6DA" text-anchor="middle">简单、可控、可测试，未来替换图片/视频供应商时不改 Agent 内核</text>
 </svg>

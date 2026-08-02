@@ -7,6 +7,10 @@
     <RootNamespace>Shopick.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="..\..\skills\amazon-listing\**\*"
+             Link="skills\amazon-listing\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\skills\amazon-image-set\**\*"
              Link="skills\amazon-image-set\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"

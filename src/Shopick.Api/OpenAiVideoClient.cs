@@ -17,7 +17,10 @@ public sealed class OpenAiVideoClient(HttpClient httpClient)
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task<byte[]> GenerateAsync(string prompt, CancellationToken cancellationToken)
+    public async Task<byte[]> GenerateAsync(
+        string prompt,
+        InputImage? inputReference,
+        CancellationToken cancellationToken)
     {
         if (OpenAiImageClient.IsFakeMode)
         {
@@ -37,6 +40,13 @@ public sealed class OpenAiVideoClient(HttpClient httpClient)
             { new StringContent("720x1280"), "size" },
             { new StringContent("8"), "seconds" }
         };
+        if (inputReference is not null)
+        {
+            var reference = new ByteArrayContent(inputReference.Bytes);
+            reference.Headers.ContentType = new MediaTypeHeaderValue(inputReference.MediaType);
+            form.Add(reference, "input_reference", inputReference.FileName);
+        }
+
         using var createRequest = Authorized(HttpMethod.Post, "v1/videos", apiKey, form);
         var job = await SendJobAsync(createRequest, cancellationToken);
         var elapsed = Stopwatch.StartNew();

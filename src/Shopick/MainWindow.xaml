@@ -409,6 +409,7 @@
                             <primitives:ToggleButton x:Name="BrandGeneButton"
                                                      Grid.Column="1"
                                                      Margin="8,0,0,0"
+                                                     IsChecked="{Binding IsBrandGeneMenuOpen, Mode=TwoWay}"
                                                      Style="{StaticResource ComposerCapsuleToggleStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8D4;" FontSize="14" />
@@ -424,7 +425,7 @@
                                               StaysOpen="False"
                                               PopupAnimation="Fade"
                                               Panel.ZIndex="20000"
-                                              IsOpen="{Binding IsChecked, ElementName=BrandGeneButton, Mode=TwoWay}">
+                                              IsOpen="{Binding IsBrandGeneMenuOpen, Mode=TwoWay}">
                                 <Border Width="{Binding ActualWidth, ElementName=ComposerBorder}"
                                         Padding="16"
                                         Background="#FFFFFFFF"
@@ -1064,24 +1065,65 @@
                     <StackPanel Margin="40,20">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Border Padding="16,9" Background="#ECEEEF" CornerRadius="8">
-                                    <TextBlock Text="生成历史" FontSize="13" FontWeight="SemiBold" />
-                                </Border>
-                                <TextBlock Margin="24,0,0,0" Text="主体" Foreground="#58636D" FontSize="13" VerticalAlignment="Center" />
-                                <TextBlock Margin="24,0,0,0" Text="画布" Foreground="#58636D" FontSize="13" VerticalAlignment="Center" />
+                                <TextBlock Text="生成历史"
+                                           FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI"
+                                           FontSize="24"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border Width="38" Height="36" HorizontalAlignment="Right" Background="#FFFFFF" BorderBrush="#E6E8EB" BorderThickness="1" CornerRadius="9">
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
                         </Grid>
 
-                        <StackPanel Margin="16,12,0,0" Orientation="Horizontal">
-                            <TextBlock Text="图片" FontSize="12" FontWeight="SemiBold" />
-                            <TextBlock Margin="30,0,0,0" Text="视频" Foreground="#65717B" FontSize="12" />
-                            <TextBlock Margin="30,0,0,0" Text="筛选⌄" Foreground="#65717B" FontSize="12" />
-                            <TextBlock Margin="30,0,0,0" Text="时间⌄" Foreground="#65717B" FontSize="12" />
-                            <TextBlock Margin="30,0,0,0" Text="排序⌄" Foreground="#65717B" FontSize="12" />
-                            <TextBlock Margin="30,0,0,0" Text="批量操作" Foreground="#65717B" FontSize="12" />
+                        <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                            <Button Command="{Binding SelectAssetFilterCommand}"
+                                    CommandParameter="all"
+                                    Content="全部">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                        <Setter Property="Padding" Value="14,7" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAllAssetsSelected}" Value="True">
+                                                <Setter Property="Background" Value="#EAF8FA" />
+                                                <Setter Property="BorderBrush" Value="#9DDDE7" />
+                                                <Setter Property="Foreground" Value="#008DAA" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Margin="8,0,0,0"
+                                    Command="{Binding SelectAssetFilterCommand}"
+                                    CommandParameter="images"
+                                    Content="图片">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                        <Setter Property="Padding" Value="14,7" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsImageAssetsSelected}" Value="True">
+                                                <Setter Property="Background" Value="#EAF8FA" />
+                                                <Setter Property="BorderBrush" Value="#9DDDE7" />
+                                                <Setter Property="Foreground" Value="#008DAA" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Margin="8,0,0,0"
+                                    Command="{Binding SelectAssetFilterCommand}"
+                                    CommandParameter="videos"
+                                    Content="视频">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                        <Setter Property="Padding" Value="14,7" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsVideoAssetsSelected}" Value="True">
+                                                <Setter Property="Background" Value="#EAF8FA" />
+                                                <Setter Property="BorderBrush" Value="#9DDDE7" />
+                                                <Setter Property="Foreground" Value="#008DAA" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </StackPanel>
 
                         <Border Margin="0,28,0,0" Padding="28" Background="#FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14">
@@ -1089,7 +1131,7 @@
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasGeneratedAssets}" Value="False">
+                                        <DataTrigger Binding="{Binding HasVisibleAssets}" Value="False">
                                             <Setter Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -1097,8 +1139,8 @@
                             </Border.Style>
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xEB9F;" Foreground="#9AA3AC" FontSize="28" HorizontalAlignment="Center" />
-                                <TextBlock Margin="0,11,0,0" Text="还没有生成资产" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                <TextBlock Margin="0,5,0,0" Text="生成结果会自动收录在这里。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Center" />
+                                <TextBlock Margin="0,11,0,0" Text="当前分类还没有生成结果" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                <TextBlock Margin="0,5,0,0" Text="完成生成后，结果会自动收录在这里。" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
 
@@ -1107,7 +1149,7 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Visible" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasGeneratedAssets}" Value="False">
+                                        <DataTrigger Binding="{Binding HasVisibleAssets}" Value="False">
                                             <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -1115,51 +1157,108 @@
                             </TextBlock.Style>
                         </TextBlock>
 
-                        <ItemsControl ItemsSource="{Binding GeneratedAssets}" HorizontalAlignment="Stretch">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Width="156"
-                                            Height="156"
-                                            Margin="0,0,3,3"
-                                            Padding="0"
-                                            Command="{Binding DataContext.PreviewImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}"
-                                            Background="#FFFFFF"
-                                            BorderBrush="Transparent"
-                                            BorderThickness="0"
-                                            Cursor="Hand"
-                                            ToolTip="查看生成结果">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border x:Name="AssetCard"
-                                                        Background="{TemplateBinding Background}"
-                                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                                        CornerRadius="3"
-                                                        ClipToBounds="True">
-                                                    <Image Source="{Binding Path}" Stretch="UniformToFill" />
+                        <StackPanel Visibility="{Binding ShowImageAssets, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,0,10" Text="图片" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <ItemsControl ItemsSource="{Binding GeneratedAssets}" HorizontalAlignment="Stretch">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="156"
+                                                Height="156"
+                                                Margin="0,0,4,4"
+                                                Padding="0"
+                                                Command="{Binding DataContext.PreviewImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="#FFFFFF"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                ToolTip="查看生成结果">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="AssetCard"
+                                                            Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            CornerRadius="8"
+                                                            ClipToBounds="True">
+                                                        <Image Source="{Binding Path}" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="AssetCard" Property="BorderBrush" Value="#9DDDE7" />
+                                                            <Setter TargetName="AssetCard" Property="BorderThickness" Value="2" />
+                                                            <Setter TargetName="AssetCard" Property="Opacity" Value="0.92" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="AssetCard" Property="Opacity" Value="0.76" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,24,0,0"
+                                    Visibility="{Binding ShowVideoAssets, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,0,10" Text="视频" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <ItemsControl ItemsSource="{Binding GeneratedVideos}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="250"
+                                                Height="86"
+                                                Margin="0,0,10,10"
+                                                Padding="14"
+                                                HorizontalContentAlignment="Stretch"
+                                                Command="{Binding DataContext.OpenVideoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                ToolTip="使用系统播放器打开视频">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="48" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="42" Height="42" Background="#EAF8FA" CornerRadius="10">
+                                                    <TextBlock FontFamily="Segoe Fluent Icons"
+                                                               Text="&#xE768;"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               FontSize="17"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
                                                 </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="AssetCard" Property="BorderBrush" Value="#9DDDE7" />
-                                                        <Setter TargetName="AssetCard" Property="BorderThickness" Value="2" />
-                                                        <Setter TargetName="AssetCard" Property="Opacity" Value="0.92" />
-                                                    </Trigger>
-                                                    <Trigger Property="IsPressed" Value="True">
-                                                        <Setter TargetName="AssetCard" Property="Opacity" Value="0.76" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="视频结果" FontSize="12" FontWeight="SemiBold" />
+                                                    <TextBlock Margin="0,4,0,0"
+                                                               Text="{Binding Name}"
+                                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                                               FontSize="10"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2"
+                                                           FontFamily="Segoe Fluent Icons"
+                                                           Text="&#xE8A7;"
+                                                           Foreground="{StaticResource AccentBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
@@ -1180,6 +1279,16 @@
                                          ToolTip="例如 https://api.example.com"
                                          MinHeight="40" />
                                 <TextBlock Margin="0,9,0,0" Text="{Binding ServiceStatus}" Foreground="{StaticResource AccentBrush}" FontSize="11" TextWrapping="Wrap" />
+                                <TextBlock Margin="0,18,0,0" Text="OpenAI API Key" Foreground="#58636D" FontSize="12" />
+                                <PasswordBox x:Name="ApiKeyPasswordBox"
+                                             Margin="0,7,0,0"
+                                             MinHeight="40"
+                                             Padding="12,9"
+                                             Background="#FFFFFF"
+                                             BorderBrush="{StaticResource BorderBrush}"
+                                             PasswordChanged="ApiKeyPasswordBox_OnPasswordChanged"
+                                             ToolTip="Key 仅保存到当前 Windows 用户环境，不会写入项目或状态文件" />
+                                <TextBlock Margin="0,9,0,0" Text="{Binding ApiKeyStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
                         </Border>
 

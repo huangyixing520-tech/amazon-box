@@ -18,10 +18,7 @@ public sealed class SkillWorkflow(OpenAiResponsesClient responsesClient)
         CancellationToken cancellationToken)
     {
         var promptCount = skillId == "white-background" ? 1 : generationCount;
-        var references = string.Join(
-            "\n",
-            new[] { bundle.ProductAnalysisPrompt, bundle.LayoutLibrary, bundle.VisualDirectorPrompt }
-                .Where(value => !string.IsNullOrWhiteSpace(value)));
+        var references = string.Join("\n", bundle.References);
         var promptSet = await responsesClient.CreateStructuredAsync<PromptSet>(
             $"""
             {bundle.Instructions}
@@ -62,6 +59,41 @@ public sealed class SkillWorkflow(OpenAiResponsesClient responsesClient)
             ImageSize(skillId));
     }
 
+    public async Task<AmazonListingCopy> GenerateListingCopyAsync(
+        string userRequest,
+        string salesRegion,
+        string language,
+        string platform,
+        IReadOnlyList<InputImage> images,
+        SkillBundle bundle,
+        CancellationToken cancellationToken)
+    {
+        var listing = await responsesClient.CreateStructuredAsync<AmazonListingCopy>(
+            $"""
+            {bundle.Instructions}
+            {string.Join("\n", bundle.References)}
+
+            这是宿主 Agent 内部的 Listing 文案执行阶段。只生成文案 JSON，不生成图片提示词，不向用户解释内部过程。
+            """,
+            $"""
+            【product_images】商品图片：已通过多模态接口传入，共 {images.Count} 张
+            【platform】目标平台：{platform}
+            【target_language】目标语言：{language}
+            【target_market】目标市场：{salesRegion}
+            【product_type】商品类型：从用户输入和商品图片中识别；无法确认时不要编造
+            【product_baseinfo】商品基础信息：{ValueOrNone(userRequest)}
+            【keyword_data】关键词数据：无（Sif / 卖家精灵尚未接入）
+            【reference_listing】竞品参考文案：无（亚马逊前台搜索 API 尚未接入）
+            【infringement_words】禁用词：无（用户个人敏感词库尚未接入）
+            """,
+            images,
+            "listing_copy",
+            ListingCopySchema(),
+            cancellationToken);
+        ValidateListingCopy(listing);
+        return listing;
+    }
+
     private static string ImageSize(string skillId) => skillId switch
     {
         "china-seeding" or "aplus" or "suite" => "auto",
@@ -80,6 +112,67 @@ public sealed class SkillWorkflow(OpenAiResponsesClient responsesClient)
             throw new GenerationException($"Skill 未返回 {expectedCount} 条完整且不同的提示词。");
         }
     }
+
+    private static void ValidateListingCopy(AmazonListingCopy listing)
+    {
+        var keywords = listing.Keywords;
+        var allKeywords = keywords.Core
+            .Concat(keywords.HighWeight)
+            .Concat(keywords.Title)
+            .Concat(keywords.Bullet)
+            .Concat(keywords.Description)
+            .Concat(keywords.Backend)
+            .ToArray();
+        if (string.IsNullOrWhiteSpace(listing.Title) || listing.Title.Length > 75 ||
+            listing.BulletPoints.Count != 5 || listing.BulletPoints.Any(string.IsNullOrWhiteSpace) ||
+            keywords.Core.Count != 2 || keywords.HighWeight.Count != 3 || keywords.Title.Count != 3 ||
+            keywords.Bullet.Count != 6 || keywords.Description.Count != 3 || keywords.Backend.Count != 3 ||
+            allKeywords.Length != 20 || allKeywords.Distinct(StringComparer.OrdinalIgnoreCase).Count() != 20)
+        {
+            throw new GenerationException("Listing 文案未满足标题、五点描述或 20 个关键词的结构要求。");
+        }
+    }
+
+    private static object ListingCopySchema() => new
+    {
+        type = "object",
+        additionalProperties = false,
+        properties = new Dictionary<string, object>
+        {
+            ["title"] = new { type = "string", maxLength = 75 },
+            ["bulletPoints"] = new
+            {
+                type = "array",
+                minItems = 5,
+                maxItems = 5,
+                items = new { type = "string" }
+            },
+            ["keywords"] = new
+            {
+                type = "object",
+                additionalProperties = false,
+                properties = new Dictionary<string, object>
+                {
+                    ["core"] = KeywordArraySchema(2),
+                    ["highWeight"] = KeywordArraySchema(3),
+                    ["title"] = KeywordArraySchema(3),
+                    ["bullet"] = KeywordArraySchema(6),
+                    ["description"] = KeywordArraySchema(3),
+                    ["backend"] = KeywordArraySchema(3)
+                },
+                required = new[] { "core", "highWeight", "title", "bullet", "description", "backend" }
+            }
+        },
+        required = new[] { "title", "bulletPoints", "keywords" }
+    };
+
+    private static object KeywordArraySchema(int count) => new
+    {
+        type = "array",
+        minItems = count,
+        maxItems = count,
+        items = new { type = "string" }
+    };
 
     private static object PromptSetSchema(int promptCount) => new
     {
@@ -119,3 +212,16 @@ public sealed record PromptSet(
 public sealed record SkillPreparationResult(
     IReadOnlyList<string> Prompts,
     string ImageSize);
+
+public sealed record AmazonListingCopy(
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("bulletPoints")] IReadOnlyList<string> BulletPoints,
+    [property: JsonPropertyName("keywords")] AmazonListingKeywords Keywords);
+
+public sealed record AmazonListingKeywords(
+    [property: JsonPropertyName("core")] IReadOnlyList<string> Core,
+    [property: JsonPropertyName("highWeight")] IReadOnlyList<string> HighWeight,
+    [property: JsonPropertyName("title")] IReadOnlyList<string> Title,
+    [property: JsonPropertyName("bullet")] IReadOnlyList<string> Bullet,
+    [property: JsonPropertyName("description")] IReadOnlyList<string> Description,
+    [property: JsonPropertyName("backend")] IReadOnlyList<string> Backend);

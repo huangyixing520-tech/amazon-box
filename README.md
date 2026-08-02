@@ -1,6 +1,6 @@
 # Shopick AI 工作室
 
-面向 Windows 11 的 C# + WPF 电商视觉设计桌面产品 MVP。界面采用固定深色主题和高饱和度蓝色品牌色。
+面向 macOS 与 Windows 的 C# 电商视觉设计桌面产品。当前跨平台桌面端采用 Avalonia，保留原 WPF 客户端作为迁移对照；同一套界面代码可分别输出 Mac 应用与 Windows 安装包。
 
 ## 已完成
 
@@ -20,18 +20,26 @@
 - Windows 11 深色系统标题栏、圆角窗口和高 DPI 清单。
 - Inno Setup 安装包脚本，按当前用户安装，不需要管理员权限。
 - 已安装 `amazon-image-skill`、`amazon-scene-image`、`jianying-china-ecommerce-image-templates`、`jianying-seeding-image` 和 `whitebgimage`，并保留原跨境电商套图 Skill 作为兼容回退。
-- 已接入仅服务电商视觉设计的无 ReAct Single Agent：LLM 一次性 Plan、会话记忆、自动上下文压缩，并在 Skill、裸生图、裸生视频或直接回复之间路由。
+- 已接入仅服务电商视觉设计的路由 Agent：LLM 只选择 Skill、裸生图、裸生视频或直接回复，不制定 Plan；同时保留会话记忆和自动上下文压缩。
 - GitHub Actions Windows 流水线，可生成 Inno Setup 安装程序。
 
 ## 运行
 
-在 Windows 11 安装 .NET 10 SDK，然后执行：
+安装 .NET 10 SDK，然后在 macOS 或 Windows 执行：
 
-```powershell
-dotnet run --project .\src\Shopick\Shopick.csproj
+```bash
+dotnet run --project src/Shopick.Desktop/Shopick.Desktop.csproj
 ```
 
-未填写 Skill 服务地址时，应用运行在演示模式。上传图片并发送后，会复用输入图展示完整的四图对话和大图预览交互。
+跨平台客户端使用浅色创作工作台，可在 Mac 上直接查看和调试。未连接本地 API 时，应用运行在演示模式。
+
+## 生成 Mac 应用
+
+```bash
+DOTNET=/path/to/dotnet ./scripts/build-mac-app.sh
+```
+
+输出为 `artifacts/macos/Shopick-0.2.0.app`，其中已包含跨平台桌面端、本地 API 与 Skills。OpenAI API Key 从应用设置页写入 macOS 钥匙串，不会进入状态文件、源码或安装包。
 
 连接后端后，视频能力会调用独立视频工具并下载 MP4，用户可从对话中使用系统默认播放器打开；演示模式不会调用模型。
 
@@ -44,7 +52,7 @@ $env:OPENAI_API_KEY="your-server-side-key"
 dotnet run --project .\src\Shopick.Api\Shopick.Api.csproj --urls http://127.0.0.1:5080
 ```
 
-随后在桌面端设置页把 Skill 服务地址填为 `http://127.0.0.1:5080`。后端会加载会话记忆，必要时压缩上下文，再由 LLM 生成一次性 Plan。Agent 模式会输出 `selected_skill` 并选择 `respond`、`skill → image`、`image` 或 `video`；用户显式选择图片或视频模式时直接走对应裸模型。系统只响应电商视觉设计需求，没有 ReAct 循环或多 Agent 编排。
+随后在桌面端设置页把 Skill 服务地址填为 `http://127.0.0.1:5080`。后端会加载会话记忆，必要时压缩上下文，再由 LLM 只输出一次路由决定。Agent 模式会选择 `skill`、`image`、`video` 或 `respond`；选择 `skill` 后，宿主直接执行 Skill 并并发调用图片模型。用户显式选择图片或视频模式时直接走对应裸模型。系统不生成 Plan，也没有 ReAct 循环或多 Agent 编排。
 
 默认文本模型为 `gpt-5.6`、生图模型为 `gpt-image-2`、视频模型为 `sora-2`，可通过 `OPENAI_TEXT_MODEL`、`OPENAI_IMAGE_MODEL` 和 `OPENAI_VIDEO_MODEL` 修改。服务按 `skillId` 从仓库 `skills/` 下加载对应 Skill；`SHOPICK_SKILL_PATH` 仍可覆盖亚马逊套图 Skill。正式部署时建议同时配置 `SHOPICK_API_TOKEN`。
 
@@ -75,7 +83,7 @@ DOTNET=/tmp/shopick-dotnet/dotnet ./scripts/smoke-api.sh
 输出文件：
 
 ```text
-artifacts\installer\Shopick-Setup-0.1.0.exe
+artifacts\installer\Shopick-Setup-0.2.0.exe
 ```
 
 正式对外发布前还需要使用可信代码签名证书签署 EXE，避免 Windows SmartScreen 报警。
@@ -87,7 +95,9 @@ artifacts\installer\Shopick-Setup-0.1.0.exe
 运行数据保存在：
 
 ```text
-%LocalAppData%\Shopick
+Windows：`%LocalAppData%\Shopick`
+
+macOS：`~/Library/Application Support/Shopick`
 ```
 
 程序卸载时不会自动删除历史生成图片，避免误删用户作品。

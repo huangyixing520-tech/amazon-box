@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Microsoft.Win32;
@@ -27,7 +28,7 @@ public partial class MainWindow : Window
         }
 
         var handle = new WindowInteropHelper(this).Handle;
-        var darkMode = 1;
+        var darkMode = 0;
         var roundedCorners = 2;
         DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int));
         DwmSetWindowAttribute(handle, 33, ref roundedCorners, sizeof(int));
@@ -85,6 +86,14 @@ public partial class MainWindow : Window
         {
             _viewModel.SendCommand.Execute(null);
             e.Handled = true;
+        }
+    }
+
+    private void ApiKeyPasswordBox_OnPasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is PasswordBox passwordBox)
+        {
+            _viewModel.Settings.OpenAiApiKey = passwordBox.Password;
         }
     }
 

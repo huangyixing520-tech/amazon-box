@@ -32,7 +32,7 @@ WPF 客户端只负责交互、文件选择、历史记录和结果展示。模�
 {
   "conversationId": "session-123",
   "message": "已完成亚马逊套图生成，共 4 张。",
-  "planSummary": "计划：完成亚马逊套图 · skill → image",
+  "planSummary": "路由：suite → image",
   "plan": {
     "intent": "用户需要使用套图 Skill 生成 4 张 Amazon 商品图。",
     "asset_understanding": "商品参考图展示同一商品的正面与侧面，应保留可见颜色、材质、结构和标识。",
@@ -72,7 +72,7 @@ WPF 客户端只负责交互、文件选择、历史记录和结果展示。模�
 `src/Shopick.Api` 已实现上述接口：
 
 - 按 `skillId` 加载 `skills/amazon-image-set`、`amazon-scene-image`、`china-ecommerce-main-image`、`china-seeding-image` 或 `white-background-image`；兼容单文件自包含 Skill 和带 `references` 的旧 Skill。
-- 系统提示词只允许处理电商视觉设计；Planner 直接读取输入图片，先输出意图、事实化素材结论和 `selected_skill`，再在 `respond`、`skill → image`、`image`、`video` 四条白名单路径中选择，不使用 ReAct 或动态重规划。
+- 系统提示词只允许处理电商视觉设计；Router 直接读取输入图片，只输出意图、事实化素材结论、`action`、`selected_skill` 和直接执行指令。`action` 仅允许 `skill`、`image`、`video`、`respond`，不生成 Plan、步骤或动态重规划。
 - 按 `conversationId` 将摘要和最近对话保存在 `SHOPICK_MEMORY_PATH`；超过 12 轮或 `SHOPICK_CONTEXT_COMPACT_CHARS` 阈值时由 LLM 压缩。
 - 每个 Skill 都以最新 `SKILL.md` 作为对应任务的最高优先级规则；宿主只负责注入意图、素材、平台、数量等上下文并结构化接收内部生图提示词。
 - 将市场表单和 A+ 选项注入商品分析与视觉总监流程，不使用写死市场参数。

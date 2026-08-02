@@ -1,5 +1,5 @@
 #define MyAppName "Shopick AI 工作室"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "Shopick"
 #define MyAppExeName "Shopick.exe"
 

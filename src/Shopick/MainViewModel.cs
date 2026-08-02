@@ -25,7 +25,9 @@ public sealed class MainViewModel : ObservableObject
     private UserProfile _user = new();
     private bool _isAccountMenuOpen;
     private bool _isModeMenuOpen;
+    private bool _isBrandGeneMenuOpen;
     private bool _isSkillMenuOpen;
+    private string _assetFilter = "all";
     private bool _isPreviewOpen;
     private bool _isPreviewEditOpen;
     private string _previewEditPrompt = string.Empty;
@@ -58,6 +60,14 @@ public sealed class MainViewModel : ObservableObject
         };
         Skills =
         [
+            new SkillOption
+            {
+                Id = "listing",
+                Name = "Listing 生成",
+                Description = "生成 Amazon Listing 文案与配套商品套图",
+                Hint = "上传商品图，补充商品类型、材质、规格和核心卖点",
+                Glyph = "\uE8A5"
+            },
             new SkillOption
             {
                 Id = "suite",
@@ -138,6 +148,7 @@ public sealed class MainViewModel : ObservableObject
         SendCommand = new AsyncRelayCommand(SendAsync, CanSend);
         SelectCreationModeCommand = new RelayCommand(SelectCreationMode);
         SelectSkillCommand = new RelayCommand(SelectSkill);
+        SelectAssetFilterCommand = new RelayCommand(SelectAssetFilter);
         RemoveComposerImageCommand = new RelayCommand(RemoveComposerImage);
         GoHomeCommand = new RelayCommand(_ => GoHome());
         ShowGenerationCommand = new RelayCommand(_ => ShowGeneration());
@@ -207,6 +218,7 @@ public sealed class MainViewModel : ObservableObject
     public AsyncRelayCommand SendCommand { get; }
     public RelayCommand SelectCreationModeCommand { get; }
     public RelayCommand SelectSkillCommand { get; }
+    public RelayCommand SelectAssetFilterCommand { get; }
     public RelayCommand RemoveComposerImageCommand { get; }
     public RelayCommand GoHomeCommand { get; }
     public RelayCommand ShowGenerationCommand { get; }
@@ -385,6 +397,20 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _isModeMenuOpen, value) && value)
             {
+                IsBrandGeneMenuOpen = false;
+                IsSkillMenuOpen = false;
+            }
+        }
+    }
+
+    public bool IsBrandGeneMenuOpen
+    {
+        get => _isBrandGeneMenuOpen;
+        set
+        {
+            if (SetProperty(ref _isBrandGeneMenuOpen, value) && value)
+            {
+                IsModeMenuOpen = false;
                 IsSkillMenuOpen = false;
             }
         }
@@ -398,6 +424,7 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _isSkillMenuOpen, value) && value)
             {
                 IsModeMenuOpen = false;
+                IsBrandGeneMenuOpen = false;
             }
         }
     }
@@ -447,12 +474,15 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<ChatMessage> CurrentMessages => CurrentSession?.Messages ?? [];
     public string CurrentSessionTitle => CurrentSession?.Title ?? "新对话";
     public string ComposerHint => SelectedSkill.Hint;
-    public bool ShowAPlusSettings => SelectedSkill.Id is "suite" or "aplus";
+    public bool ShowAPlusSettings => SelectedSkill.Id is "suite" or "aplus" or "listing";
     public bool IsAdvancedAPlus => APlusType.StartsWith("高级 A+", StringComparison.Ordinal);
     public bool ShowMobileAPlusOption => ShowAPlusSettings && IsAdvancedAPlus;
     public string ServiceStatus => string.IsNullOrWhiteSpace(Settings.ApiBaseUrl)
         ? "演示模式：界面流程可用，尚未连接套图 Skill 服务"
         : $"已配置服务：{Settings.ApiBaseUrl.TrimEnd('/')}";
+    public string ApiKeyStatus => string.IsNullOrWhiteSpace(PlatformServices.GetStoredApiKey())
+        ? "尚未配置 API Key"
+        : "API Key 已配置，可直接使用本地生成服务";
     public string PreviewCounter => _previewImages.Count == 0 ? string.Empty : $"{_previewIndex + 1} / {_previewImages.Count}";
     public string PreviewModeName => CreationModes.FirstOrDefault(option => option.Id == _previewSession?.CreationModeId)?.Name
                                      ?? SelectedCreationMode.Name;
@@ -471,12 +501,25 @@ public sealed class MainViewModel : ObservableObject
         .GroupBy(image => $"{image.Path}\u001f{image.Name}", StringComparer.OrdinalIgnoreCase)
         .Select(group => group.First())
         .ToList();
+    public IReadOnlyList<VideoAsset> GeneratedVideos => Sessions
+        .SelectMany(session => session.Messages)
+        .SelectMany(message => message.Videos)
+        .Where(video => File.Exists(video.Path))
+        .GroupBy(video => $"{video.Path}\u001f{video.Name}", StringComparer.OrdinalIgnoreCase)
+        .Select(group => group.First())
+        .ToList();
     public bool IsPromptEmpty => string.IsNullOrWhiteSpace(Prompt);
     public bool HasComposerImages => ComposerImages.Count > 0;
     public bool HasComposerNotice => !string.IsNullOrWhiteSpace(ComposerNotice);
     public bool HasSettingsNotice => !string.IsNullOrWhiteSpace(SettingsNotice);
     public bool HasSessions => Sessions.Count > 0;
-    public bool HasGeneratedAssets => GeneratedAssets.Count > 0;
+    public bool HasGeneratedAssets => GeneratedAssets.Count > 0 || GeneratedVideos.Count > 0;
+    public bool ShowImageAssets => _assetFilter != "videos" && GeneratedAssets.Count > 0;
+    public bool ShowVideoAssets => _assetFilter != "images" && GeneratedVideos.Count > 0;
+    public bool HasVisibleAssets => ShowImageAssets || ShowVideoAssets;
+    public bool IsAllAssetsSelected => _assetFilter == "all";
+    public bool IsImageAssetsSelected => _assetFilter == "images";
+    public bool IsVideoAssetsSelected => _assetFilter == "videos";
     public bool IsHomeVisible => _currentPage == "home";
     public bool IsChatVisible => _currentPage == "chat";
     public bool IsAssetsVisible => _currentPage == "assets";
@@ -490,6 +533,10 @@ public sealed class MainViewModel : ObservableObject
     {
         var state = await _store.LoadAsync();
         Settings = state.Settings;
+        if (string.IsNullOrWhiteSpace(Settings.ApiBaseUrl))
+        {
+            Settings.ApiBaseUrl = AppSettings.LocalApiBaseUrl;
+        }
         User = state.User;
         foreach (var session in state.Sessions.OrderByDescending(session => session.UpdatedAt))
         {
@@ -564,6 +611,23 @@ public sealed class MainViewModel : ObservableObject
         ComposerNotice = skill == NoSkill
             ? "未选择技能，可直接与 Agent 对话"
             : $"已选择「{skill.Name}」";
+    }
+
+    private void SelectAssetFilter(object? parameter)
+    {
+        var filter = parameter as string;
+        if (filter is not ("all" or "images" or "videos") || _assetFilter == filter)
+        {
+            return;
+        }
+
+        _assetFilter = filter;
+        OnPropertyChanged(nameof(ShowImageAssets));
+        OnPropertyChanged(nameof(ShowVideoAssets));
+        OnPropertyChanged(nameof(HasVisibleAssets));
+        OnPropertyChanged(nameof(IsAllAssetsSelected));
+        OnPropertyChanged(nameof(IsImageAssetsSelected));
+        OnPropertyChanged(nameof(IsVideoAssetsSelected));
     }
 
     private void RemoveComposerImage(object? parameter)
@@ -774,6 +838,7 @@ public sealed class MainViewModel : ObservableObject
         _currentPage = page;
         IsAccountMenuOpen = false;
         IsModeMenuOpen = false;
+        IsBrandGeneMenuOpen = false;
         IsSkillMenuOpen = false;
         OnPropertyChanged(nameof(IsHomeVisible));
         OnPropertyChanged(nameof(IsChatVisible));
@@ -790,10 +855,21 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             Settings.ApiBaseUrl = Settings.ApiBaseUrl.Trim();
+            if (!string.IsNullOrWhiteSpace(Settings.OpenAiApiKey))
+            {
+                var apiKey = Settings.OpenAiApiKey.Trim();
+                PlatformServices.StoreApiKey(apiKey);
+                Settings.OpenAiApiKey = string.Empty;
+            }
+
             _store.ApplyLaunchAtStartup(Settings.LaunchAtStartup);
             await PersistAsync();
-            SettingsNotice = "设置已保存。";
+            var serviceStarted = App.EnsureLocalApiStarted();
+            SettingsNotice = serviceStarted
+                ? "设置已保存，本地生成服务已启动。"
+                : "设置已保存。输入 API Key 后即可启动本地生成服务。";
             OnPropertyChanged(nameof(ServiceStatus));
+            OnPropertyChanged(nameof(ApiKeyStatus));
         }
         catch (Exception exception)
         {
@@ -962,7 +1038,11 @@ public sealed class MainViewModel : ObservableObject
     private void NotifyGeneratedAssetsChanged()
     {
         OnPropertyChanged(nameof(GeneratedAssets));
+        OnPropertyChanged(nameof(GeneratedVideos));
         OnPropertyChanged(nameof(HasGeneratedAssets));
+        OnPropertyChanged(nameof(ShowImageAssets));
+        OnPropertyChanged(nameof(ShowVideoAssets));
+        OnPropertyChanged(nameof(HasVisibleAssets));
     }
 
     private void NotifyPreviewMetadataChanged()

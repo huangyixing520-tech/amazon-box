@@ -9,6 +9,7 @@ public sealed class SkillLoader(IHostEnvironment environment)
             ["suite"] = "amazon-image-set",
             ["selling-points"] = "amazon-image-set",
             ["aplus"] = "amazon-image-set",
+            ["listing"] = "amazon-listing",
             ["amazon-scene"] = "amazon-scene-image",
             ["china-main-image"] = "china-ecommerce-main-image",
             ["china-seeding"] = "china-seeding-image",
@@ -47,9 +48,7 @@ public sealed class SkillLoader(IHostEnvironment environment)
             throw new SkillUnavailableException("Skill 文件为空或总长度超过 800000 个字符。");
         }
 
-        return contents.Length == 1
-            ? new SkillBundle(contents[0], string.Empty, string.Empty, string.Empty)
-            : new SkillBundle(contents[0], contents[1], contents[2], contents[3]);
+        return new SkillBundle(contents[0], contents.Skip(1).ToArray());
     }
 
     private bool TryResolvePath(string folder, out string path)
@@ -86,20 +85,25 @@ public sealed class SkillLoader(IHostEnvironment environment)
     private static string[] RequiredFiles(string skillPath)
     {
         var root = Path.GetDirectoryName(skillPath)!;
-        string[] references =
-        [
-            Path.Combine(root, "references", "product-analysis-prompt.md"),
-            Path.Combine(root, "references", "layout-library.md"),
-            Path.Combine(root, "references", "visual-director-prompt.md")
-        ];
-        return references.Any(File.Exists) ? [skillPath, .. references] : [skillPath];
+        var referencesPath = Path.Combine(root, "references");
+        var references = Directory.Exists(referencesPath)
+            ? Directory.GetFiles(referencesPath, "*.md")
+                .OrderBy(file => Path.GetFileName(file) switch
+                {
+                    "product-analysis-prompt.md" => 0,
+                    "layout-library.md" => 1,
+                    "visual-director-prompt.md" => 2,
+                    _ => 3
+                })
+                .ThenBy(file => file, StringComparer.Ordinal)
+                .ToArray()
+            : [];
+        return [skillPath, .. references];
     }
 }
 
 public sealed record SkillBundle(
     string Instructions,
-    string ProductAnalysisPrompt,
-    string LayoutLibrary,
-    string VisualDirectorPrompt);
+    IReadOnlyList<string> References);
 
 public sealed class SkillUnavailableException(string message) : Exception(message);
